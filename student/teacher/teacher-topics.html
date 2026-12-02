@@ -62,7 +62,7 @@ table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640p
 th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
 th { color: #64748b; font-size: 13px; white-space: nowrap; }
 td .rowbtns { display: flex; gap: 8px; white-space: nowrap; }
-#qBody img.qimg { max-width: 360px; display: block; margin-top: 8px; border: 1px solid #e2e8f0; border-radius: 8px; }
+#qBody img.qimg { max-width: 100%; display: block; margin-top: 8px; border: 1px solid #e2e8f0; border-radius: 8px; }
 .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
 .badge.lv0 { background: #f1f5f9; color: #64748b; }
 .badge.lv1 { background: #fee2e2; color: #991b1b; }
@@ -338,7 +338,7 @@ async function toggleKpQuestions(kpId, titleEl) {
     box.innerHTML = qs.map(function (q) {
       var html = '<div class="kp-q"><div class="meta">' + esc(QTYPE_NAME[q.qtype] || q.qtype) + ' · ' + esc(CAT_NAME[q.category] || q.category || '') + ' · 满分 ' + esc(q.score) + ' 分</div>' +
         '<div>' + esc(q.content || '') + '</div>';
-      if (q.image_url) html += '<img class="qimg" src="/student/' + esc(q.image_url) + '" alt="题目图">';
+      if (q.image_url) html += '<a href="/student/' + esc(q.image_url) + '" target="_blank"><img class="qimg" src="/student/' + esc(q.image_url) + '" alt="题目图"></a>';
       return html + '</div>';
     }).join('');
     renderMath(box);
@@ -436,7 +436,7 @@ async function loadQuestions() {
   body.innerHTML = curQuestions.map(function (q) {
     var content = q.content || '';
     var stem = '<div>' + esc(content) + '</div>';
-    if (q.image_url) stem += '<img class="qimg" src="' + esc(qImgSrc(q.image_url)) + '" alt="题目图">';
+    if (q.image_url) stem += '<a href="' + esc(qImgSrc(q.image_url)) + '" target="_blank"><img class="qimg" src="' + esc(qImgSrc(q.image_url)) + '" alt="题目图"></a>';
     return '<tr><td>' + esc(QTYPE_NAME[q.qtype] || q.qtype) + '</td>' +
       '<td>' + esc(CAT_NAME[q.category] || q.category || '') + '</td>' +
       '<td>' + stem + '</td>' +
