@@ -71,6 +71,7 @@ body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", 
 .qreply { background: #f0fdfa; border: 1px solid #99d5d1; border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 14px; line-height: 1.6; }
 .qreply .who { color: #0E6B66; font-weight: 700; }
 .btn { display: inline-block; border: none; border-radius: 8px; padding: 10px 18px; font-size: 15px; font-weight: 700; cursor: pointer; background: #0E6B66; color: #fff; }
+.kp-enter { display: block; text-align: center; text-decoration: none; margin-top: 12px; }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
 </style>
 </head>
@@ -113,6 +114,7 @@ body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", 
       <div class="stat"><div class="num" id="statCorrect">—</div><div class="lab">累计答对</div></div>
       <div class="stat"><div class="num" id="statKpDone">—</div><div class="lab">已完成考点</div></div>
       <div class="stat"><div class="num" id="statPending">—</div><div class="lab">待订正错题</div></div>
+      <div class="stat"><div class="num" id="statEstimate">—</div><div class="lab">阶段考二估分</div></div>
     </div>
   </div>
   <div class="card">
@@ -273,6 +275,7 @@ function renderKps(points) {
       html += '<div class="m">基础过关 ' + (p.basic_answered || 0) + '/' + (p.basic_total || 0) +
         ' · 能力提升 ' + (p.advanced_answered || 0) + '/' + (p.advanced_total || 0) + '</div>';
     }
+    html += '<a class="btn kp-enter" href="learn.html?kp=' + p.id + '">进入学习 →</a>';
     return html + '</div>';
   }).join('');
 }
@@ -282,6 +285,22 @@ async function loadKps() {
   if (k.status === 401) { location.href = 'login.html'; return; }
   if (k.ok && k.data.ok) renderKps(k.data.points || []);
   else document.getElementById('kpList').innerHTML = '<p class="empty">考点加载失败，请刷新页面重试</p>';
+}
+
+async function loadEstimates() {
+  var box = document.getElementById('statEstimate');
+  var r = await api('/student-api/student/exam-estimates', {});
+  if (r.status === 401) { location.href = 'login.html'; return; }
+  if (r.ok && r.data.ok) {
+    var list = r.data.estimates || [];
+    if (!list.length) { box.textContent = '—'; return; }
+    var sum = 0;
+    list.forEach(function (e) { sum += Number(e.score) || 0; });
+    sum = Math.round(sum * 10) / 10;
+    box.textContent = sum + '/145';
+  } else {
+    box.textContent = '—';
+  }
 }
 
 function renderGrades(g) {
@@ -419,6 +438,7 @@ document.getElementById('qSubmit').addEventListener('click', async function () {
 async function loadAll() {
   loadKps();
   loadGrades();
+  loadEstimates();
   loadQuestions();
 
   var t = await api('/student-api/student/tasks', {});

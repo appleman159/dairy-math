@@ -128,20 +128,18 @@ input[type="file"] { font-size: 14px; margin-top: 8px; }
     <div id="advList"><p class="empty">加载中…</p></div>
   </div>
   <div class="card">
-    <h2>自我评价</h2>
+    <h2>阶段考二估分</h2>
     <p class="sub">系统判定等级：<span id="sysLevel"></span>（根据你的实际答题正确率计算）</p>
-    <div class="seg" id="evalSeg">
-      <button type="button" data-level="1">1 完全没掌握</button>
-      <button type="button" data-level="2">2 部分掌握</button>
-      <button type="button" data-level="3">3 基本掌握</button>
-      <button type="button" data-level="4">4 完全掌握</button>
+    <div id="estimateBody">
+      <p class="sub" id="estimateFull"></p>
+      <label for="estimateInput" style="display:block;font-size:14px;font-weight:700;margin:12px 0 6px;">你估计自己这个考点能得几分？</label>
+      <input type="number" id="estimateInput" min="0" step="any" placeholder="输入分数" style="width:120px;padding:8px 10px;font-size:15px;border:1px solid #cbd5e1;border-radius:8px;">
+      <button class="btn" type="button" id="estimateSubmit">保存估分</button>
+      <div class="okmsg" id="estimateOk"></div>
+      <div class="err" id="estimateErr" style="margin-top:10px;"></div>
+      <p class="note">这是你自己的估计，仅供你和老师参考，不影响系统判定。</p>
     </div>
-    <label for="evalComment" style="display:block;font-size:14px;font-weight:700;margin:12px 0 6px;">留言（可选）</label>
-    <textarea id="evalComment" rows="2" placeholder="比如：哪一步还不清楚，想再练什么…"></textarea>
-    <button class="btn" type="button" id="evalSubmit">提交自我评价</button>
-    <div class="okmsg" id="evalOk"></div>
-    <div class="err" id="evalErr" style="margin-top:10px;"></div>
-    <p class="note">这是你的自我感觉，仅供你和老师参考，不影响系统判定。系统判定只看你的实际答题情况。</p>
+    <p class="note" id="estimateExcluded" style="display:none;">本考点不计入阶段考二估分。</p>
   </div>
   <p class="foot"><a href="student.html">← 返回我的首页</a></p>
 </main>
@@ -150,7 +148,9 @@ input[type="file"] { font-size: 14px; margin-top: 8px; }
 <script>
 var kpId = null;
 var me = null;
-var evalLevel = 0;
+var kpFull = null; // 当前考点满分，null 表示不计入阶段考二估分
+// 阶段考二各考点满分（按 sort_order），17 号考点不算分
+var ESTIMATE_FULL = {1: 5, 2: 5, 3: 5, 4: 5, 5: 5, 6: 5, 7: 5, 8: 6, 9: 6, 10: 6, 11: 5, 12: 5, 13: 5, 14: 13, 15: 15, 16: 15, 18: 17, 19: 17};
 var qstate = {}; // questionId -> {selected: Set, submitted: bool}
 
 var MASTERY = ['未开始', '待加强', '基本掌握', '已掌握'];
@@ -257,6 +257,7 @@ async function loadKp() {
   }
   var p = r.data.point;
   document.getElementById('kpTitle').textContent = (p.sort_order != null ? '考点 ' + p.sort_order + ' · ' : '') + (p.title || '考点');
+  setupEstimateCard(p.sort_order);
   setHtml('kpIntro', p.intro ? esc(p.intro) : '<p class="empty">暂无简介</p>');
   renderKnowledge(p.knowledge || []);
   renderExamples(p.examples || []);
@@ -273,28 +274,39 @@ async function loadKp() {
       document.getElementById('kpProgress').textContent = total ? ('已答 ' + ans + ' / 共 ' + total + ' 题') : '';
       document.getElementById('kpMastery').innerHTML = '系统判定：' + masteryBadge(found.mastery_level);
       document.getElementById('sysLevel').innerHTML = masteryBadge(found.mastery_level);
-      if (found.self_level) {
-        evalLevel = found.self_level;
-        markEvalSeg(evalLevel);
-      }
     }
   }
-  // 已有的自我评价留言
-  var er = await api('/student-api/student/self-evaluations', {});
-  if (er.ok && er.data.ok) {
-    (er.data.evaluations || []).forEach(function (ev) {
-      if (String(ev.knowledge_point_id) === String(kpId)) {
-        if (ev.level) { evalLevel = ev.level; markEvalSeg(ev.level); }
-        if (ev.comment) document.getElementById('evalComment').value = ev.comment;
-      }
-    });
+  // 已保存的估分回填
+  await loadEstimate();
+}
+
+function setupEstimateCard(sortOrder) {
+  var full = ESTIMATE_FULL[sortOrder];
+  var body = document.getElementById('estimateBody');
+  var excl = document.getElementById('estimateExcluded');
+  var fullEl = document.getElementById('estimateFull');
+  if (full == null) {
+    kpFull = null;
+    body.style.display = 'none';
+    excl.style.display = '';
+  } else {
+    kpFull = full;
+    body.style.display = '';
+    excl.style.display = 'none';
+    fullEl.textContent = '本考点满分 ' + full + ' 分';
   }
 }
 
-function markEvalSeg(level) {
-  document.querySelectorAll('#evalSeg button').forEach(function (b) {
-    b.classList.toggle('on', parseInt(b.dataset.level, 10) === level);
-  });
+async function loadEstimate() {
+  if (kpFull == null) return;
+  var er = await api('/student-api/student/exam-estimates', {});
+  if (er.ok && er.data.ok) {
+    (er.data.estimates || []).forEach(function (ev) {
+      if (String(ev.knowledge_point_id) === String(kpId)) {
+        document.getElementById('estimateInput').value = ev.score;
+      }
+    });
+  }
 }
 
 var QTYPE_NAME = { single: '单选题', multiple: '多选题', fill: '填空题', constructed: '解答题', image: '图片题' };
@@ -653,34 +665,29 @@ async function loadQuestions(category, listId, countId) {
   renderMath(box);
 }
 
-document.querySelectorAll('#evalSeg button').forEach(function (b) {
-  b.addEventListener('click', function () {
-    evalLevel = parseInt(b.dataset.level, 10);
-    markEvalSeg(evalLevel);
-  });
-});
-
-document.getElementById('evalSubmit').addEventListener('click', async function () {
-  var okBox = document.getElementById('evalOk');
-  var errBox = document.getElementById('evalErr');
+document.getElementById('estimateSubmit').addEventListener('click', async function () {
+  var okBox = document.getElementById('estimateOk');
+  var errBox = document.getElementById('estimateErr');
   okBox.classList.remove('show');
   errBox.classList.remove('show');
-  if (!evalLevel) { errBox.textContent = '请先选一个掌握程度'; errBox.classList.add('show'); return; }
-  var comment = document.getElementById('evalComment').value.trim();
-  var btn = document.getElementById('evalSubmit');
+  var raw = document.getElementById('estimateInput').value.trim();
+  var score = Number(raw);
+  if (raw === '' || isNaN(score)) { errBox.textContent = '请先输入一个分数'; errBox.classList.add('show'); return; }
+  if (score < 0 || score > kpFull) { errBox.textContent = '估分须在 0 到 ' + kpFull + ' 分之间'; errBox.classList.add('show'); return; }
+  var btn = document.getElementById('estimateSubmit');
   btn.disabled = true;
-  btn.textContent = '提交中…';
+  btn.textContent = '保存中…';
   try {
-    var r = await api('/student-api/self-evaluation', {
+    var r = await api('/student-api/exam-estimate', {
       method: 'POST', csrf: true,
-      body: { knowledge_point_id: kpId, level: evalLevel, comment: comment }
+      body: { knowledge_point_id: kpId, score: score }
     });
     if (r.status === 401) { location.href = 'login.html'; return; }
     if (r.ok && r.data.ok) {
-      okBox.textContent = '自我评价已保存。这是你的自我感觉，不影响系统判定。';
+      okBox.textContent = '估分已保存：' + score + ' 分（满分 ' + kpFull + ' 分）。';
       okBox.classList.add('show');
     } else {
-      errBox.textContent = (r.data && r.data.error) || '提交失败，请稍后再试';
+      errBox.textContent = (r.data && r.data.error) || '保存失败，请稍后再试';
       errBox.classList.add('show');
     }
   } catch (e) {
@@ -688,7 +695,7 @@ document.getElementById('evalSubmit').addEventListener('click', async function (
     errBox.classList.add('show');
   } finally {
     btn.disabled = false;
-    btn.textContent = '提交自我评价';
+    btn.textContent = '保存估分';
   }
 });
 
