@@ -62,6 +62,7 @@ table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640p
 th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
 th { color: #64748b; font-size: 13px; white-space: nowrap; }
 td .rowbtns { display: flex; gap: 8px; white-space: nowrap; }
+#qBody img.qimg { max-width: 360px; display: block; margin-top: 8px; border: 1px solid #e2e8f0; border-radius: 8px; }
 .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
 .badge.lv0 { background: #f1f5f9; color: #64748b; }
 .badge.lv1 { background: #fee2e2; color: #991b1b; }
@@ -113,7 +114,6 @@ td .rowbtns { display: flex; gap: 8px; white-space: nowrap; }
     <h2 id="qCardTitle">题目管理</h2>
     <p class="sub" id="qCardSub"></p>
     <div class="btn-row" style="margin-top:0;">
-      <button class="btn btn-small" type="button" id="newQBtn">+ 新建题目</button>
       <button class="btn btn-small btn-ghost" type="button" id="showProgressBtn">查看本考点学生进度</button>
     </div>
     <div class="table-wrap">
@@ -227,18 +227,6 @@ function showBox(id, msg) {
   e.classList.add('show');
 }
 function hideBox(id) { document.getElementById(id).classList.remove('show'); }
-function truncMath(v, n) {
-  var t = String(v == null ? '' : v);
-  if (t.length <= n) return t;
-  var re = /\$\$[\s\S]*?\$\$|\$[^$]*?\$/g;
-  var m;
-  while ((m = re.exec(t)) !== null) {
-    if (n > m.index && n < m.index + m[0].length) {
-      return t.slice(0, m.index) + '…';
-    }
-  }
-  return t.slice(0, n) + '…';
-}
 
 function renderMath(el) {
   if (window.renderMathInElement) {
@@ -442,15 +430,16 @@ async function loadQuestions() {
   }
   curQuestions = r.data.questions || [];
   if (!curQuestions.length) {
-    body.innerHTML = '<tr><td colspan="5" class="empty">该考点暂无题目，点「+ 新建题目」添加</td></tr>';
+    body.innerHTML = '<tr><td colspan="5" class="empty">该考点暂无题目</td></tr>';
     return;
   }
   body.innerHTML = curQuestions.map(function (q) {
     var content = q.content || '';
-    var short = truncMath(content, 40);
+    var stem = '<div>' + esc(content) + '</div>';
+    if (q.image_url) stem += '<img class="qimg" src="' + esc(qImgSrc(q.image_url)) + '" alt="题目图">';
     return '<tr><td>' + esc(QTYPE_NAME[q.qtype] || q.qtype) + '</td>' +
       '<td>' + esc(CAT_NAME[q.category] || q.category || '') + '</td>' +
-      '<td>' + esc(short) + '</td>' +
+      '<td>' + stem + '</td>' +
       '<td>' + esc(q.score) + '</td>' +
       '<td><div class="rowbtns">' +
       '<button class="btn btn-small btn-ghost" type="button" data-edit="' + q.id + '">编辑</button>' +
@@ -507,16 +496,6 @@ function answerToText(answer, qtype) {
   return String(answer);
 }
 
-function openNewForm() {
-  editingQid = null;
-  document.getElementById('qFormTitle').textContent = '新建题目 · ' + curKpTitle;
-  document.getElementById('qForm').reset();
-  document.getElementById('qfScore').value = '5';
-  document.getElementById('qFormCard').hidden = false;
-  hideBox('qfErr');
-  document.getElementById('qFormCard').scrollIntoView({ behavior: 'smooth' });
-}
-
 function openEditForm(qid) {
   var q = null;
   curQuestions.forEach(function (x) { if (String(x.id) === String(qid)) q = x; });
@@ -536,7 +515,6 @@ function openEditForm(qid) {
   document.getElementById('qFormCard').scrollIntoView({ behavior: 'smooth' });
 }
 
-document.getElementById('newQBtn').addEventListener('click', openNewForm);
 document.getElementById('qfCancel').addEventListener('click', function () {
   document.getElementById('qFormCard').hidden = true;
   editingQid = null;
