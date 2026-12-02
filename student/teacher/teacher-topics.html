@@ -273,6 +273,7 @@ async function api(path, opts) {
 }
 
 async function loadKps() {
+  rescueManageCards();
   var r = await api('/student-api/teacher/knowledge-points', {});
   if (r.status === 401) { location.href = '../login.html'; return; }
   if (r.status === 403) { showBox('err', '没有教师权限，请用教师账号登录'); return; }
@@ -312,6 +313,8 @@ async function loadKps() {
   box.querySelectorAll('[data-expand]').forEach(function (t) {
     t.addEventListener('click', function () { toggleKpQuestions(parseInt(t.dataset.expand, 10), t); });
   });
+  // 列表重渲染完，把刚才打开的管理卡片放回当前考点下方
+  if (curKpId) placeManageCards(curKpId);
 }
 
 var kpQuestionsLoaded = {};
@@ -349,6 +352,7 @@ async function toggleKpQuestions(kpId, titleEl) {
 async function showKpDetail(kpId) {
   var card = document.getElementById('kpViewCard');
   var kp = kpById(kpId);
+  placeBelow('kpViewCard', kpItemEl(kpId));
   card.hidden = false;
   document.getElementById('kpViewTitle').textContent = '知识点 · ' + (kp ? (kp.title || '') : '');
   var body = document.getElementById('kpViewBody');
@@ -396,6 +400,50 @@ async function showKpDetail(kpId) {
   card.scrollIntoView({ behavior: 'smooth' });
 }
 
+// 点开的管理类卡片（按在考点下方出现的顺序）
+var MANAGE_CARDS = ['kpViewCard', 'qCard', 'qFormCard', 'progressCard', 'studentDetailCard'];
+
+// 把卡片移到指定元素正下方：点开的内容出现在考点下方，不跑到页面最下面
+function placeBelow(cardId, anchorEl) {
+  var card = document.getElementById(cardId);
+  if (!card || !anchorEl || !anchorEl.parentNode) return;
+  if (anchorEl.nextSibling !== card) anchorEl.parentNode.insertBefore(card, anchorEl.nextSibling);
+}
+function kpItemEl(id) {
+  var found = null;
+  document.querySelectorAll('.kp-item').forEach(function (el) {
+    if (String(el.dataset.kp) === String(id)) found = el;
+  });
+  return found;
+}
+
+// 把已打开的管理卡片依次放到指定考点卡片正下方
+function placeManageCards(kpId) {
+  var item = kpItemEl(kpId);
+  if (!item) return;
+  var anchor = item;
+  MANAGE_CARDS.forEach(function (cid) {
+    var card = document.getElementById(cid);
+    if (card && !card.hidden) {
+      placeBelow(cid, anchor);
+      anchor = card;
+    }
+  });
+}
+
+// 考点列表重渲染前，先把已移到列表里的管理卡片移回安全位置，避免被 innerHTML 清掉
+function rescueManageCards() {
+  var box = document.getElementById('kpList');
+  if (!box) return;
+  var listCard = box.closest('.card');
+  var home = listCard ? listCard.parentNode : null;
+  if (!home) return;
+  MANAGE_CARDS.forEach(function (cid) {
+    var card = document.getElementById(cid);
+    if (card && box.contains(card)) home.appendChild(card);
+  });
+}
+
 function kpById(id) {
   for (var i = 0; i < kps.length; i++) {
     if (String(kps[i].id) === String(id)) return kps[i];
@@ -407,9 +455,13 @@ function selectKp(id) {
   curKpId = id;
   var kp = kpById(id);
   curKpTitle = kp ? (kp.title || '') : '';
+  var item = null;
   document.querySelectorAll('.kp-item').forEach(function (el) {
-    el.classList.toggle('sel', String(el.dataset.kp) === String(id));
+    var isSel = String(el.dataset.kp) === String(id);
+    el.classList.toggle('sel', isSel);
+    if (isSel) item = el;
   });
+  placeBelow('qCard', item);
   document.getElementById('qCard').hidden = false;
   document.getElementById('qCardTitle').textContent = '题目管理 · ' + curKpTitle;
   document.getElementById('qCardSub').textContent = kp && kp.description ? kp.description : '';
@@ -510,6 +562,7 @@ function openEditForm(qid) {
   document.getElementById('qfExplanation').value = q.explanation || '';
   document.getElementById('qfScore').value = q.score != null ? q.score : 5;
   document.getElementById('qfImageUrl').value = q.image_url || '';
+  placeBelow('qFormCard', document.getElementById('qCard'));
   document.getElementById('qFormCard').hidden = false;
   hideBox('qfErr');
   document.getElementById('qFormCard').scrollIntoView({ behavior: 'smooth' });
@@ -605,18 +658,21 @@ async function deleteQuestion(qid) {
 
 async function showProgress(kpId) {
   var kp = kpById(kpId);
+  var item = kpItemEl(kpId);
   if (kp) {
     curKpId = kpId;
     curKpTitle = kp.title || '';
     document.querySelectorAll('.kp-item').forEach(function (el) {
       el.classList.toggle('sel', String(el.dataset.kp) === String(kpId));
     });
+    placeBelow('qCard', item);
     document.getElementById('qCard').hidden = false;
     document.getElementById('qCardTitle').textContent = '题目管理 · ' + curKpTitle;
     loadQuestions();
   }
   var card = document.getElementById('progressCard');
   card.hidden = false;
+  placeBelow('progressCard', document.getElementById('qCard').hidden ? item : document.getElementById('qCard'));
   document.getElementById('progressTitle').textContent = '学生进度' + (kp ? ' · ' + (kp.title || '') : '');
   var body = document.getElementById('progressBody');
   body.innerHTML = '<tr><td colspan="8" class="empty">加载中…</td></tr>';
@@ -672,6 +728,7 @@ function qImgSrc(imageUrl) {
 
 async function showStudentDetail(studentId, studentName) {
   var card = document.getElementById('studentDetailCard');
+  placeBelow('studentDetailCard', document.getElementById('progressCard'));
   card.hidden = false;
   document.getElementById('studentDetailTitle').textContent = '学生答题详情 · ' + studentName;
   document.getElementById('stuRecords').innerHTML = '<p class="empty">加载中…</p>';
