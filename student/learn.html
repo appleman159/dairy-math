@@ -120,12 +120,8 @@ input[type="file"] { font-size: 14px; margin-top: 8px; }
     <div id="exampleList"><p class="empty">加载中…</p></div>
   </div>
   <div class="card">
-    <h2>基础过关 <span class="count" id="basicCount"></span></h2>
-    <div id="basicList"><p class="empty">加载中…</p></div>
-  </div>
-  <div class="card">
-    <h2>能力提升 <span class="count" id="advCount"></span></h2>
-    <div id="advList"><p class="empty">加载中…</p></div>
+    <h2>练习题 <span class="count" id="qCount"></span></h2>
+    <div id="qList"><p class="empty">加载中…</p></div>
   </div>
   <div class="card">
     <h2>阶段考二估分</h2>
@@ -150,7 +146,7 @@ input[type="file"] { font-size: 14px; margin-top: 8px; }
 var kpId = null;
 var me = null;
 var kpFull = null; // 当前考点满分，null 表示不计入阶段考二估分
-// 阶段考二各考点满分（按 sort_order），17 号考点不算分
+// 阶段考二各考点满分（按 sort_order）
 var ESTIMATE_FULL = {1: 5, 2: 5, 3: 5, 4: 5, 5: 5, 6: 5, 7: 5, 8: 6, 9: 6, 10: 6, 11: 5, 12: 5, 13: 5, 14: 13, 15: 15, 16: 15, 17: 17, 18: 17};
 var qstate = {}; // questionId -> {selected: Set, submitted: bool}
 
@@ -666,16 +662,17 @@ async function loadKpProgressOnly() {
   }
 }
 
-async function loadQuestions(category, listId, countId) {
-  var r = await api('/student-api/knowledge-points/' + kpId + '/questions?category=' + category, {});
-  var box = document.getElementById(listId);
-  if (r.status === 401) { location.href = 'login.html'; return; }
-  if (!r.ok || !r.data.ok) {
+async function loadAllQuestions() {
+  var box = document.getElementById('qList');
+  var rb = await api('/student-api/knowledge-points/' + kpId + '/questions?category=basic', {});
+  var ra = await api('/student-api/knowledge-points/' + kpId + '/questions?category=advanced', {});
+  if (rb.status === 401 || ra.status === 401) { location.href = 'login.html'; return; }
+  if (!rb.ok || !rb.data.ok || !ra.ok || !ra.data.ok) {
     box.innerHTML = '<p class="empty">题目加载失败，请刷新页面重试</p>';
     return;
   }
-  var qs = r.data.questions || [];
-  document.getElementById(countId).textContent = qs.length ? '（' + qs.length + ' 题）' : '';
+  var qs = (rb.data.questions || []).concat(ra.data.questions || []);
+  document.getElementById('qCount').textContent = qs.length ? '（' + qs.length + ' 题）' : '';
   if (!qs.length) {
     box.innerHTML = '<p class="empty">暂无题目</p>';
     return;
@@ -758,8 +755,7 @@ async function init() {
     if (me.role === 'teacher') { location.href = 'teacher.html'; return; }
     if (me.role !== 'student') { location.href = 'login.html'; return; }
     await loadKp();
-    loadQuestions('basic', 'basicList', 'basicCount');
-    loadQuestions('advanced', 'advList', 'advCount');
+    loadAllQuestions();
   } catch (e) {
     showErr('网络异常，请检查网络后刷新页面');
   }
