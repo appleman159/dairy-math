@@ -29,6 +29,14 @@ body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", 
 .kp-item .d { color: #475569; font-size: 14px; margin-top: 4px; line-height: 1.6; }
 .kp-item .m { color: #94a3b8; font-size: 13px; margin-top: 4px; }
 .kp-item.sel { background: #f0fdfa; border-radius: 8px; padding: 12px; }
+.kp-item .t { cursor: pointer; }
+.kp-item .t .exp-arrow { color: #0E6B66; }
+.kp-questions { display: none; margin-top: 10px; border-top: 1px solid #e2e8f0; padding-top: 4px; }
+.kp-questions.show { display: block; }
+.kp-q { padding: 10px 0; border-top: 1px solid #f1f5f9; font-size: 14px; line-height: 1.7; color: #0f172a; }
+.kp-q:first-of-type { border-top: none; }
+.kp-q .meta { color: #94a3b8; font-size: 13px; margin-bottom: 2px; }
+.kp-q img.qimg { max-width: 100%; display: block; margin: 8px 0; border: 1px solid #e2e8f0; border-radius: 8px; }
 .kitem { border-top: 1px solid #f1f5f9; padding: 12px 0; }
 .kitem:first-of-type { border-top: none; }
 .kitem .t { font-weight: 700; font-size: 15px; color: #0f172a; }
@@ -92,7 +100,7 @@ td .rowbtns { display: flex; gap: 8px; white-space: nowrap; }
 
   <div class="card">
     <h2>考点列表</h2>
-    <p class="sub">三个试点考点。点「管理题目」进入该考点的题目管理，「查看进度」看学生学习情况。</p>
+    <p class="sub">点考点标题展开查看全部题目；「管理题目」进入该考点的题目管理，「查看进度」看学生学习情况。</p>
     <div id="kpList"><p class="empty">加载中…</p></div>
   </div>
 
@@ -219,6 +227,19 @@ function showBox(id, msg) {
   e.classList.add('show');
 }
 function hideBox(id) { document.getElementById(id).classList.remove('show'); }
+function truncMath(v, n) {
+  var t = String(v == null ? '' : v);
+  if (t.length <= n) return t;
+  var re = /\$\$[\s\S]*?\$\$|\$[^$]*?\$/g;
+  var m;
+  while ((m = re.exec(t)) !== null) {
+    if (n > m.index && n < m.index + m[0].length) {
+      return t.slice(0, m.index) + '…';
+    }
+  }
+  return t.slice(0, n) + '…';
+}
+
 function renderMath(el) {
   if (window.renderMathInElement) {
     try {
@@ -280,14 +301,15 @@ async function loadKps() {
   box.innerHTML = kps.map(function (p) {
     var count = p.question_count != null ? p.question_count : (p.total_questions != null ? p.total_questions : '');
     return '<div class="kp-item" data-kp="' + p.id + '">' +
-      '<div class="t">' + (p.sort_order != null ? '考点 ' + p.sort_order + ' · ' : '') + esc(p.title || '') + '</div>' +
+      '<div class="t" data-expand="' + p.id + '"><span class="exp-arrow">▸</span> ' + (p.sort_order != null ? '考点 ' + p.sort_order + ' · ' : '') + esc(p.title || '') + '</div>' +
       (p.description ? '<div class="d">' + esc(p.description) + '</div>' : '') +
       '<div class="m">' + (count !== '' ? '题目 ' + count + ' 道' : '') + '</div>' +
       '<div class="btn-row">' +
       '<button class="btn btn-small" type="button" data-manage="' + p.id + '">管理题目</button>' +
       '<button class="btn btn-small btn-ghost" type="button" data-progress="' + p.id + '">查看进度</button>' +
       '<button class="btn btn-small btn-ghost" type="button" data-kpview="' + p.id + '">查看知识点</button>' +
-      '</div></div>';
+      '</div>' +
+      '<div class="kp-questions" id="kpq-' + p.id + '"></div></div>';
   }).join('');
   renderMath(box);
   box.querySelectorAll('[data-manage]').forEach(function (b) {
@@ -299,6 +321,41 @@ async function loadKps() {
   box.querySelectorAll('[data-kpview]').forEach(function (b) {
     b.addEventListener('click', function () { showKpDetail(parseInt(b.dataset.kpview, 10)); });
   });
+  box.querySelectorAll('[data-expand]').forEach(function (t) {
+    t.addEventListener('click', function () { toggleKpQuestions(parseInt(t.dataset.expand, 10), t); });
+  });
+}
+
+var kpQuestionsLoaded = {};
+
+async function toggleKpQuestions(kpId, titleEl) {
+  var box = document.getElementById('kpq-' + kpId);
+  if (!box) return;
+  var shown = box.classList.toggle('show');
+  var arrow = titleEl.querySelector('.exp-arrow');
+  if (arrow) arrow.textContent = shown ? '▾' : '▸';
+  if (!shown) return;
+  if (kpQuestionsLoaded[kpId]) return;
+  box.innerHTML = '<p class="empty">加载中…</p>';
+  var r = await api('/student-api/teacher/questions?kp=' + kpId, {});
+  if (r.status === 401) { location.href = '../login.html'; return; }
+  if (!r.ok || !r.data.ok) {
+    box.innerHTML = '<p class="empty">题目加载失败，请刷新页面重试</p>';
+    return;
+  }
+  var qs = r.data.questions || [];
+  if (!qs.length) {
+    box.innerHTML = '<p class="empty">该考点暂无题目</p>';
+  } else {
+    box.innerHTML = qs.map(function (q) {
+      var html = '<div class="kp-q"><div class="meta">' + esc(QTYPE_NAME[q.qtype] || q.qtype) + ' · ' + esc(CAT_NAME[q.category] || q.category || '') + ' · 满分 ' + esc(q.score) + ' 分</div>' +
+        '<div>' + esc(q.content || '') + '</div>';
+      if (q.image_url) html += '<img class="qimg" src="/student/' + esc(q.image_url) + '" alt="题目图">';
+      return html + '</div>';
+    }).join('');
+    renderMath(box);
+  }
+  kpQuestionsLoaded[kpId] = true;
 }
 
 async function showKpDetail(kpId) {
@@ -390,7 +447,7 @@ async function loadQuestions() {
   }
   body.innerHTML = curQuestions.map(function (q) {
     var content = q.content || '';
-    var short = content.length > 40 ? content.slice(0, 40) + '…' : content;
+    var short = truncMath(content, 40);
     return '<tr><td>' + esc(QTYPE_NAME[q.qtype] || q.qtype) + '</td>' +
       '<td>' + esc(CAT_NAME[q.category] || q.category || '') + '</td>' +
       '<td>' + esc(short) + '</td>' +
