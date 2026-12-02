@@ -134,6 +134,7 @@ input[type="file"] { font-size: 14px; margin-top: 8px; }
       <p class="sub" id="estimateFull"></p>
       <label for="estimateInput" style="display:block;font-size:14px;font-weight:700;margin:12px 0 6px;">你估计自己这个考点能得几分？</label>
       <input type="number" id="estimateInput" min="0" step="any" placeholder="输入分数" style="width:120px;padding:8px 10px;font-size:15px;border:1px solid #cbd5e1;border-radius:8px;">
+      <div id="estimateQuick" style="margin:10px 0;display:flex;gap:8px;"></div>
       <button class="btn" type="button" id="estimateSubmit">保存估分</button>
       <div class="okmsg" id="estimateOk"></div>
       <div class="err" id="estimateErr" style="margin-top:10px;"></div>
@@ -294,6 +295,25 @@ function setupEstimateCard(sortOrder) {
     body.style.display = '';
     excl.style.display = 'none';
     fullEl.textContent = '本考点满分 ' + full + ' 分';
+    var input = document.getElementById('estimateInput');
+    input.max = full;
+    var mid = Math.round(full * 0.6);
+    var vals = [0, mid, full].filter(function (v, i, a) { return a.indexOf(v) === i; });
+    var quick = document.getElementById('estimateQuick');
+    quick.innerHTML = '';
+    vals.forEach(function (v) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn';
+      b.textContent = v + ' 分';
+      b.style.cssText = 'padding:6px 14px;font-size:14px;';
+      b.addEventListener('click', function () {
+        input.value = v;
+        document.getElementById('estimateErr').classList.remove('show');
+        document.getElementById('estimateOk').classList.remove('show');
+      });
+      quick.appendChild(b);
+    });
   }
 }
 
@@ -664,6 +684,15 @@ async function loadQuestions(category, listId, countId) {
   qs.forEach(bindQblock);
   renderMath(box);
 }
+
+document.getElementById('estimateInput').addEventListener('input', function () {
+  if (kpFull == null) return;
+  var v = Number(this.value);
+  if (!isNaN(v)) {
+    if (v > kpFull) this.value = kpFull;
+    if (v < 0) this.value = 0;
+  }
+});
 
 document.getElementById('estimateSubmit').addEventListener('click', async function () {
   var okBox = document.getElementById('estimateOk');
