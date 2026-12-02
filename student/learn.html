@@ -39,6 +39,10 @@ body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", 
 .kitem .d p { margin: 4px 0; }
 .ex-solution { display: none; margin-top: 8px; background: #f0fdfa; border: 1px solid #99d5d1; border-radius: 8px; padding: 12px; line-height: 1.7; font-size: 14px; color: #334155; }
 .ex-solution.show { display: block; }
+.collapse-body { display: none; }
+.collapse-body.show { display: block; }
+.toggle-h { cursor: pointer; user-select: none; }
+.toggle-h .toggle-hint { font-size: 14px; color: #0E6B66; font-weight: 400; }
 .qblock { border-top: 1px solid #f1f5f9; padding: 14px 0; }
 .qblock:first-of-type { border-top: none; }
 .qblock .q { font-size: 15px; line-height: 1.7; color: #0f172a; }
@@ -108,14 +112,13 @@ input[type="file"] { font-size: 14px; margin-top: 8px; }
     <div class="sub" id="kpIntro"><p class="empty">加载中…</p></div>
   </div>
   <div class="card">
-    <h2>知识清单</h2>
-    <div id="knowledgeList"><p class="empty">加载中…</p></div>
+    <h2 class="toggle-h" id="knowledgeToggle">知识清单 <span class="toggle-hint" id="knowledgeToggleText">▸ 点击展开</span></h2>
+    <div id="knowledgeList" class="collapse-body"><p class="empty">加载中…</p></div>
   </div>
   <div class="card">
     <h2>典型例题</h2>
     <div id="exampleList"><p class="empty">加载中…</p></div>
   </div>
-  <p class="hint-line">提示：可以从中挑选题目作为每天五道题的作业。</p>
   <div class="card">
     <h2>基础过关 <span class="count" id="basicCount"></span></h2>
     <div id="basicList"><p class="empty">加载中…</p></div>
@@ -695,6 +698,12 @@ document.getElementById('logoutBtn').addEventListener('click', async function ()
   } catch (e) {}
   sessionStorage.removeItem('csrf_token');
   location.href = 'login.html';
+});
+
+document.getElementById('knowledgeToggle').addEventListener('click', function () {
+  var body = document.getElementById('knowledgeList');
+  var shown = body.classList.toggle('show');
+  document.getElementById('knowledgeToggleText').textContent = shown ? '▾ 点击收起' : '▸ 点击展开';
 });
 
 async function init() {
