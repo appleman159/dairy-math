@@ -93,7 +93,8 @@ function goAfterLogin(user) {
   } else if (user.role === 'teacher') {
     location.href = 'teacher.html';
   } else {
-    location.href = 'student.html';
+    // 学生登录后先看课件首页（2026-12-11 用户定）
+    location.href = '/';
   }
 }
 
