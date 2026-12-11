@@ -353,7 +353,7 @@ function renderStudents(list) {
       : '<span class="badge ok">已修改</span>';
     var toggleLabel = (s.is_active === 1 || s.is_active === true) ? '停用' : '启用';
     var toggleVal = (s.is_active === 1 || s.is_active === true) ? 0 : 1;
-    return '<tr><td><button class="namelink" type="button" data-records="' + s.id + '" data-name="' + esc(s.name || s.username) + '" title="查看答题情况">' + esc(s.name || '') + '</button></td><td>' + esc(s.username || '') + '</td>' +
+    return '<tr><td><button class="namelink" type="button" data-records="' + s.id + '" data-name="' + esc(s.name || s.username) + '" data-last-login="' + esc(s.last_login_at || '') + '" title="查看答题情况">' + esc(s.name || '') + '</button></td><td>' + esc(s.username || '') + '</td>' +
       '<td>' + esc(s.class_name || classNameOf(s.class_id) || '') + '</td>' +
       '<td>' + status + '</td><td>' + pwd + '</td>' +
       '<td><div class="rowbtns">' +
@@ -365,7 +365,7 @@ function renderStudents(list) {
     b.addEventListener('click', function () { openReset(b.dataset.reset, b.dataset.name); });
   });
   body.querySelectorAll('[data-records]').forEach(function (b) {
-    b.addEventListener('click', function () { openStudentRecords(b.dataset.records, b.dataset.name); });
+    b.addEventListener('click', function () { openStudentRecords(b.dataset.records, b.dataset.name, b.dataset.lastLogin); });
   });
   body.querySelectorAll('[data-toggle]').forEach(function (b) {
     b.addEventListener('click', function () { setActive(b.dataset.toggle, parseInt(b.dataset.val, 10)); });
@@ -478,9 +478,16 @@ function renderMath(el) {
     } catch (e) {}
   }
 }
-function openStudentRecords(id, name) {
+function fmtLastLogin(s) {
+  if (!s) return '从未登录';
+  var d = new Date(String(s).replace(' ', 'T') + 'Z');
+  if (isNaN(d.getTime())) return s;
+  return d.toLocaleString('zh-CN', { hour12: false });
+}
+
+function openStudentRecords(id, name, lastLogin) {
   document.getElementById('recTitle').textContent = name + ' 的答题情况';
-  document.getElementById('recSub').textContent = '按答题时间倒序，最近 100 条';
+  document.getElementById('recSub').textContent = '最近登录：' + fmtLastLogin(lastLogin) + ' · 按答题时间倒序，最近 100 条';
   document.getElementById('recBody').innerHTML = '<p class="empty">加载中…</p>';
   document.getElementById('recordsModal').hidden = false;
   Promise.all([
