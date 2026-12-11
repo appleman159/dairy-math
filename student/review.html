@@ -1,0 +1,496 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=3">
+<title>高二阶段考2 · 我的数学复盘</title>
+<meta name="description" content="高二阶段考2 个人成绩复盘：逐题得失、板块强弱、下一步怎么练">
+<meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f7fa; --card:#fff; --ink:#1a2430; --ink2:#4a5a6a; --ink3:#8595a5;
+  --line:#e3e9f0; --blue:#2563a8; --blue-l:#eaf2fb;
+  --green:#1f8a5f; --green-l:#e8f7f0;
+  --red:#c0392b; --red-l:#fdeeec;
+  --orange:#c47a10; --orange-l:#fdf5e6;
+  --purple:#6b4bb5; --purple-l:#f0ebfa;
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.75;
+  font-size:16px;
+}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 80px}
+
+/* ---------- 顶部 ---------- */
+.top{
+  background:linear-gradient(135deg,#2563a8,#3b82c4);color:#fff;
+  padding:28px 16px 24px;margin-bottom:0;
+}
+.top .inner{max-width:860px;margin:0 auto}
+.top h1{font-size:24px;font-weight:600;letter-spacing:.5px}
+.top p{font-size:14px;opacity:.85;margin-top:6px}
+.top .tagline{
+  display:inline-block;margin-top:12px;padding:5px 12px;border-radius:99px;
+  background:rgba(255,255,255,.18);font-size:13px;
+}
+
+/* ---------- 查找区 ---------- */
+.finder{
+  background:var(--card);border-radius:14px;padding:18px;
+  box-shadow:0 2px 14px rgba(30,60,100,.07);margin-top:-16px;position:relative;
+}
+.finder label{display:block;font-size:13px;color:var(--ink3);margin-bottom:8px}
+.searchrow{display:flex;gap:10px;flex-wrap:wrap}
+.searchrow input{
+  flex:1;min-width:180px;padding:12px 14px;font-size:16px;
+  border:1.5px solid var(--line);border-radius:10px;outline:none;
+  font-family:inherit;background:#fbfcfe;
+}
+.searchrow input:focus{border-color:var(--blue);background:#fff}
+.searchrow select{
+  padding:12px 14px;font-size:16px;border:1.5px solid var(--line);
+  border-radius:10px;background:#fbfcfe;font-family:inherit;outline:none;
+}
+.hint{font-size:13px;color:var(--ink3);margin-top:10px}
+.results{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+.results button{
+  padding:9px 16px;border-radius:99px;border:1.5px solid var(--line);
+  background:#fff;font-size:15px;cursor:pointer;font-family:inherit;color:var(--ink);
+}
+.results button:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-l)}
+.results button b{color:var(--ink3);font-weight:400;font-size:13px;margin-left:4px}
+
+/* ---------- 报告卡 ---------- */
+.report{display:none;margin-top:22px}
+.report.on{display:block}
+
+/* 登录版的加载 / 空数据 / 错误提示 */
+.state{
+  background:var(--card);border-radius:14px;padding:44px 22px;margin-top:18px;text-align:center;
+  box-shadow:0 2px 14px rgba(30,60,100,.07);font-size:15.5px;color:var(--ink2);line-height:1.8;
+}
+.state.err{color:var(--red)}
+
+.hero{
+  background:var(--card);border-radius:14px;padding:22px;
+  box-shadow:0 2px 14px rgba(30,60,100,.07);
+}
+.hero .who{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hero .who h2{font-size:26px;font-weight:600}
+.hero .who span{font-size:14px;color:var(--ink3)}
+.hero .trend{
+  margin-top:12px;padding:10px 14px;background:var(--blue-l);border-radius:10px;
+  font-size:15px;color:var(--ink2);
+}
+
+.scores{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.score{background:#f8fafc;border-radius:10px;padding:12px 8px;text-align:center}
+.score .k{font-size:12px;color:var(--ink3);margin-bottom:2px}
+.score .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.score .v small{font-size:12px;color:var(--ink3);font-weight:400}
+.score.main{background:linear-gradient(135deg,#2563a8,#3b82c4);color:#fff}
+.score.main .k{color:rgba(255,255,255,.8)}
+.score.main .v{color:#fff}
+
+/* ---------- 章节 ---------- */
+.sec{
+  background:var(--card);border-radius:14px;padding:20px 22px;margin-top:14px;
+  box-shadow:0 2px 14px rgba(30,60,100,.07);
+}
+.sec > h3{
+  font-size:18px;font-weight:600;margin-bottom:12px;
+  padding-left:11px;border-left:4px solid var(--blue);line-height:1.3;
+}
+.sec p{font-size:15.5px;color:var(--ink2);margin-bottom:10px}
+.sec p:last-child{margin-bottom:0}
+.sec p b{color:var(--ink);font-weight:600}
+
+/* ---------- 轨迹表 ---------- */
+.traj{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}
+.traj th,.traj td{padding:9px 6px;text-align:center;border-bottom:1px solid var(--line)}
+.traj th{background:#f8fafc;color:var(--ink3);font-weight:500;font-size:13px}
+.traj td{font-variant-numeric:tabular-nums}
+.traj tr:last-child td{border-bottom:none}
+.traj .cur{background:var(--blue-l);font-weight:600;color:var(--blue)}
+
+/* ---------- 小题表 ---------- */
+.qtable{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.qtable th,.qtable td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:center}
+.qtable th{background:#f8fafc;color:var(--ink3);font-weight:500;font-size:13px}
+.qtable td.topic{text-align:left;font-size:13px;color:var(--ink2);padding-left:10px}
+.qtable tr:last-child td{border-bottom:none}
+.ok{color:var(--green);font-weight:600}
+.no{color:var(--red);font-weight:600}
+.qtable tr.miss{background:var(--red-l)}
+.qtable tr.good{background:var(--green-l)}
+.badge{
+  display:inline-block;padding:1px 7px;border-radius:5px;font-size:12px;
+  background:var(--orange-l);color:var(--orange);margin-left:5px;
+}
+.badge.easy{background:var(--red-l);color:var(--red)}
+.badge.hard{background:var(--green-l);color:var(--green)}
+
+/* ---------- 跨考试横比 ---------- */
+.long{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.long th,.long td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center}
+.long th{background:#f8fafc;color:var(--ink3);font-weight:500;font-size:12.5px}
+.long td.nm{text-align:left;font-size:13px;color:var(--ink2);padding-left:9px;white-space:nowrap}
+.long td b{font-variant-numeric:tabular-nums}
+.long td .r{display:block;font-size:11.5px;color:var(--ink3);line-height:1.35;font-variant-numeric:tabular-nums}
+.long td.dn{background:var(--red-l)}
+.long td.dn b{color:var(--red)}
+.long td.up{background:var(--green-l)}
+.long td.up b{color:var(--green)}
+.long td.na{color:#c6d0da}
+.long tr:last-child td{border-bottom:none}
+
+/* ---------- 大题条 ---------- */
+.big{margin-top:6px}
+.bigrow{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.bigrow .qn{width:44px;font-size:14px;color:var(--ink2);flex:none}
+.bigrow .bar{
+  flex:1;height:22px;background:#eef2f6;border-radius:6px;position:relative;overflow:hidden;
+}
+.bigrow .bar i{
+  position:absolute;left:0;top:0;bottom:0;border-radius:6px;
+  background:linear-gradient(90deg,#3b82c4,#2563a8);
+}
+.bigrow .bar i.low{background:linear-gradient(90deg,#e07a6a,#c0392b)}
+.bigrow .bar i.mid{background:linear-gradient(90deg,#e3a94a,#c47a10)}
+.bigrow .bar em{
+  position:absolute;left:8px;top:0;line-height:22px;font-size:12px;font-style:normal;
+  color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25);
+}
+.bigrow .sc{width:70px;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;flex:none}
+.bigrow .sc b{color:var(--ink)}
+.bigrow .sc small{color:var(--ink3)}
+
+/* ---------- 模块 ---------- */
+.mods{display:grid;gap:9px;margin-top:4px}
+.mod{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:10px;background:#f8fafc;
+}
+.mod .mname{flex:1;font-size:14.5px;color:var(--ink2)}
+.mod .mbar{width:110px;height:8px;background:#e3e9f0;border-radius:99px;overflow:hidden;flex:none}
+.mod .mbar i{display:block;height:100%;border-radius:99px;background:var(--blue)}
+.mod .mrate{width:56px;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;flex:none}
+.mod.up{background:var(--green-l)}
+.mod.up .mbar i{background:var(--green)}
+.mod.down{background:var(--red-l)}
+.mod.down .mbar i{background:var(--red)}
+
+/* ---------- 清单 ---------- */
+ol.todo{list-style:none;counter-reset:t;margin-top:4px}
+ol.todo li{
+  counter-increment:t;position:relative;padding:11px 14px 11px 44px;
+  background:#f8fafc;border-radius:10px;margin-bottom:9px;font-size:15px;color:var(--ink2);
+}
+ol.todo li::before{
+  content:counter(t);position:absolute;left:14px;top:11px;
+  width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;
+  font-size:13px;line-height:22px;text-align:center;font-weight:600;
+}
+ol.todo li b{color:var(--ink)}
+
+/* ---------- 目标 ---------- */
+.goal{
+  background:linear-gradient(135deg,#1f8a5f,#2aa877);color:#fff;border-radius:14px;
+  padding:20px 22px;margin-top:14px;
+}
+.goal h3{font-size:16px;font-weight:500;opacity:.9;margin-bottom:8px}
+.goal .num{font-size:40px;font-weight:700;line-height:1.1}
+.goal .num small{font-size:16px;font-weight:400;opacity:.85;margin-left:6px}
+.goal p{font-size:15px;margin-top:10px;opacity:.95;line-height:1.7}
+
+/* ---------- 底部 ---------- */
+.foot{
+  margin-top:26px;padding:18px;background:var(--card);border-radius:14px;
+  box-shadow:0 2px 14px rgba(30,60,100,.07);font-size:13px;color:var(--ink3);line-height:1.9;
+}
+.foot b{color:var(--ink2)}
+/* 首页的班级概览 */
+.classes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.classcard{
+  background:var(--card);border-radius:14px;padding:16px 18px;
+  box-shadow:0 2px 14px rgba(30,60,100,.07);
+}
+.classcard h4{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:10px}
+.classcard .st{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;color:var(--ink3);padding:3px 0}
+.classcard .st span{flex:1;min-width:0}
+.classcard .st b{color:var(--ink2);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+@media (max-width:560px){ .classes{grid-template-columns:1fr} }
+.back{
+  display:inline-block;margin-top:14px;padding:10px 20px;border-radius:99px;
+  background:#fff;border:1.5px solid var(--line);color:var(--ink2);
+  font-size:15px;cursor:pointer;font-family:inherit;
+}
+.back:hover{border-color:var(--blue);color:var(--blue)}
+
+@media (max-width:560px){
+  body{font-size:15px}
+  .wrap{padding:0 12px 60px}
+  .scores{grid-template-columns:repeat(2,1fr)}
+  .hero .who h2{font-size:22px}
+  .sec{padding:16px}
+  .traj{font-size:12.5px}
+  .traj th,.traj td{padding:7px 3px}
+  .qtable{font-size:12.5px}
+  .qtable td.topic{font-size:11.5px;padding-left:6px}
+  .long{font-size:12px}
+  .long th,.long td{padding:7px 2px}
+  .long th{font-size:11px}
+  .long td.nm{font-size:11.5px;padding-left:4px}
+  .long td .r{font-size:10.5px}
+  .mod .mbar{width:70px}
+}
+</style>
+</head><body>
+<div class="top"><div class="inner">
+<h1>高二阶段考2 · 我的数学复盘</h1>
+<p>这一卷的每一分怎么来的，以及从高一到现在你一直在丢的分在哪</p>
+</div></div>
+<div class="wrap">
+<div class="state" id="state">正在读取你的复盘数据…</div>
+<div class="report" id="report"></div>
+<div class="foot">
+<b>说明</b><br>
+· 满分 150 分：客观题（8 单选 + 3 多选 + 3 填空）58 分，主观题（5 道解答题）92 分。<br>
+· 报告中所有"班均"都是指本班同学在该题上的平均得分。<br>
+· 分数会受试卷难度影响，判断自己进步与否，看"年级名次"和"比班均高多少"更准确。<br>
+· 这份报告只显示你自己的数据，请不要把链接转发给同学。
+</div>
+</div>
+<script>
+// ===== 报告渲染核心：全量版与登录版共用，改一处两边同步 =====
+// 极简 markdown：**加粗** → <b>
+function md(s){
+  s = esc(s);
+  var out='', i=0;
+  while(true){
+    var a = s.indexOf('**', i);
+    if(a<0){ out += s.slice(i); break; }
+    out += s.slice(i, a);
+    var b = s.indexOf('**', a+2);
+    if(b<0){ out += s.slice(a); break; }
+    out += '<b>' + s.slice(a+2, b) + '</b>';
+    i = b+2;
+  }
+  return out;
+}
+
+function fmt(v){
+  if(v==null) return '—';
+  var n = Number(v);
+  if(isNaN(n)) return esc(v);
+  return (Math.round(n*10)/10).toString().replace(/\.0$/,'');
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+var LONG_EXAMS = ['高一阶二', '高一期末', '高二阶二'];
+
+// 传入一条学生记录（字段同 data.json 的每条），返回整份报告的 HTML
+// avg 为班级统计（登录版拿不到，传 null）
+function buildReport(s, avg){
+  var T = s.text;
+  var h = [];
+
+  // ---- 头部 ----
+  h.push('<div class="hero">');
+  h.push('<div class="who"><h2>'+esc(s.name)+'</h2><span>'+esc(s.class)+'班 · 学号 '+esc(s.sid)+'</span></div>');
+  h.push('<div class="trend">'+esc(s.trend_text)+'</div>');
+  h.push('<div class="scores">');
+  h.push('<div class="score main"><div class="k">总分</div><div class="v">'+fmt(s.score)+'<small>/150</small></div></div>');
+  h.push('<div class="score"><div class="k">客观题</div><div class="v">'+fmt(s.obj)+'<small>/58</small></div></div>');
+  h.push('<div class="score"><div class="k">主观题</div><div class="v">'+fmt(s.sub)+'<small>/92</small></div></div>');
+  h.push('<div class="score"><div class="k">年级名次</div><div class="v">'+fmt(s.grade_rank)+'</div></div>');
+  h.push('</div></div>');
+
+  // ---- 总体判断 ----
+  h.push('<div class="sec"><h3>先说结论</h3>');
+  h.push('<p>'+md(T.head)+'</p>');
+  h.push('<p>'+md(T.body)+'</p>');
+  h.push('</div>');
+
+  // ---- 四次轨迹 ----
+  h.push('<div class="sec"><h3>四次考试的走势</h3>');
+  h.push('<table class="traj"><tr><th>考试</th><th>总分</th><th>客观</th><th>主观</th><th>班排</th><th>年级</th></tr>');
+  s.traj.forEach(function(t,i){
+    var cur = (i===s.traj.length-1) ? ' class="cur"' : '';
+    h.push('<tr><td'+cur+'>'+esc(t.exam)+'</td>'
+      +'<td'+cur+'>'+(t.score==null?'—':fmt(t.score))+'</td>'
+      +'<td'+cur+'>'+(t.obj==null?'—':fmt(t.obj))+'</td>'
+      +'<td'+cur+'>'+(t.sub==null?'—':fmt(t.sub))+'</td>'
+      +'<td'+cur+'>'+(t.rank==null?'—':fmt(t.rank))+'</td>'
+      +'<td'+cur+'>'+(t.grade_rank==null?'—':fmt(t.grade_rank))+'</td></tr>');
+  });
+  h.push('</table>');
+  h.push('<p style="font-size:13px;color:var(--ink3);margin-top:10px">'
+    + (avg
+        ? '本班均分 '+avg.avg+' 分（中位 '+avg.median+'），客观均分 '+avg.obj_avg+'、主观均分 '+avg.sub_avg+'。'
+        : '本班客观题平均得分率 '+s.obj_cls_rate+'%，主观题平均得分率 '+s.sub_cls_rate+'%。')
+    + '</p>');
+  h.push('</div>');
+
+  // ---- 跨考试横比（三次同构卷）----
+  if(s.long && s.long.length){
+    var lex = LONG_EXAMS;
+    h.push('<div class="sec"><h3>从高一到现在：你一直在丢的分在哪</h3>');
+    h.push('<p>'+md(T.long)+'</p>');
+    h.push('<table class="long"><tr><th>题组</th>');
+    lex.forEach(function(e){ h.push('<th>'+esc(e)+'</th>'); });
+    h.push('</tr>');
+    s.long.forEach(function(r){
+      h.push('<tr><td class="nm">'+esc(r.name)+'</td>');
+      for(var i=0;i<3;i++){
+        if(r.got[i]==null){ h.push('<td class="na">—</td>'); continue; }
+        var rel = r.rel[i];
+        var c = (rel==null) ? '' : (rel<=-6 ? 'dn' : (rel>=6 ? 'up' : ''));
+        h.push('<td'+(c?' class="'+c+'"':'')+'><b>'+fmt(r.got[i])+'</b>/'+r.full[i]
+          +'<span class="r">'+Math.round(r.rate[i])+'%</span></td>');
+      }
+      h.push('</tr>');
+    });
+    h.push('</table>');
+    h.push('<p style="font-size:13px;color:var(--ink3);margin-top:10px">'
+      +'格子里是「你得的分数 / 该题组满分」，下面是得分率。'
+      +'底色绿 = 比班均高 6 个百分点以上，红 = 比班均低 6 个百分点以上。'
+      +'「—」表示那次考试没考这一类题（高一两次都没有圆锥曲线）。</p>');
+    h.push('</div>');
+  }
+
+  // ---- 客观题 ----
+  h.push('<div class="sec"><h3>客观题：哪几道丢分，丢在哪</h3>');
+  h.push('<p>'+md(T.obj)+'</p>');
+  h.push('<table class="qtable"><tr><th>题</th><th>考点</th><th>你答</th><th>正确</th><th>得分</th><th>班均</th></tr>');
+  s.obj_detail.forEach(function(d){
+    var rowcls = d.ok ? '' : (d.avg>=3.5 ? ' class="miss"' : '');
+    var badge = '';
+    if(!d.ok && d.avg>=3.5) badge = '<span class="badge easy">全班都会</span>';
+    if(d.ok && d.avg<=2.6) badge = '<span class="badge hard">全班都难</span>';
+    h.push('<tr'+rowcls+'><td>'+d.q+'</td>'
+      +'<td class="topic">'+esc(d.topic)+badge+'</td>'
+      +'<td>'+(esc(d.my)||'—')+'</td>'
+      +'<td>'+esc(d.ans)+'</td>'
+      +'<td class="'+(d.ok?'ok':'no')+'">'+fmt(d.got)+'/'+d.full+'</td>'
+      +'<td style="color:var(--ink3)">'+d.avg+'</td></tr>');
+  });
+  h.push('</table></div>');
+
+  // ---- 填空 ----
+  h.push('<div class="sec"><h3>填空题：15 分里的得失</h3>');
+  h.push('<p>'+md(T.fill)+'</p>');
+  h.push('<table class="qtable"><tr><th>题</th><th>考点</th><th>你写</th><th>正确</th><th>得分</th></tr>');
+  s.fill_detail.forEach(function(d){
+    h.push('<tr'+(d.ok?'':' class="miss"')+'><td>'+d.q+'</td>'
+      +'<td class="topic">'+esc(d.topic)+'</td>'
+      +'<td>'+(esc(d.my)||'（空白）')+'</td>'
+      +'<td>'+esc(d.ans)+'</td>'
+      +'<td class="'+(d.ok?'ok':'no')+'">'+(d.ok?5:0)+'/5</td></tr>');
+  });
+  h.push('</table></div>');
+
+  // ---- 大题 ----
+  h.push('<div class="sec"><h3>解答题：得分分布</h3>');
+  h.push('<p>'+md(T.big)+'</p>');
+  h.push('<div class="big">');
+  s.big_detail.forEach(function(b){
+    var w = b.rate;
+    var cls2 = b.rate<40 ? 'low' : (b.rate<70 ? 'mid' : '');
+    h.push('<div class="bigrow"><div class="qn">第'+b.q+'题</div>'
+      +'<div class="bar"><i class="'+cls2+'" style="width:'+Math.max(w,2)+'%"></i>'
+      +(w>22?'<em>'+b.rate+'%</em>':'')+'</div>'
+      +'<div class="sc"><b>'+fmt(b.got)+'</b><small>/'+b.full+'</small></div></div>');
+  });
+  h.push('</div>');
+  h.push('<p style="font-size:13px;color:var(--ink3);margin-top:6px">条形长度 = 该题得分率；括号内为本班该题均分：'
+    + s.big_detail.map(function(b){return '第'+b.q+'题 '+b.avg;}).join('、') + '。</p>');
+  h.push('</div>');
+
+  // ---- 模块 ----
+  h.push('<div class="sec"><h3>五个板块，你的位置</h3>');
+  h.push('<p>'+md(T.mod)+'</p>');
+  h.push('<div class="mods">');
+  s.modules.forEach(function(m){
+    var cls2 = m.rel>=5 ? 'up' : (m.rel<=-5 ? 'down' : '');
+    h.push('<div class="mod '+cls2+'">'
+      +'<div class="mname">'+esc(m.name)+'</div>'
+      +'<div class="mbar"><i style="width:'+Math.min(100,Math.max(3,m.rate))+'%"></i></div>'
+      +'<div class="mrate">'+m.rate.toFixed(1)+'%</div></div>');
+  });
+  h.push('</div>');
+  h.push('<p style="font-size:13px;color:var(--ink3);margin-top:10px">'
+    +'绿色 = 高于班均 5 个百分点以上；红色 = 低于班均 5 个百分点以上。</p>');
+  h.push('</div>');
+
+  // ---- 行动清单 ----
+  h.push('<div class="sec"><h3>接下来怎么做</h3>');
+  h.push('<ol class="todo">');
+  T.todo.forEach(function(t){ h.push('<li>'+md(t)+'</li>'); });
+  h.push('</ol></div>');
+
+  // ---- 目标 ----
+  h.push('<div class="goal"><h3>阶段考3 的目标</h3>');
+  h.push('<div class="num">'+fmt(T.target_score)+'<small>分 / 150</small></div>');
+  h.push('<p>'+md(T.target)+'</p></div>');
+
+  // ---- 底部说明 ----
+  h.push('<div class="foot">');
+  h.push('<b>这份报告是怎么来的：</b>数据来自你的答题卡逐题批改结果，'
+    +'「班均」指本班同学该题的平均得分，不是及格线。'
+    +'「从高一到现在」那一节，是把高一阶段考二、高一期末、高二阶段考2 三次的答题卡放在一起比——'
+    +'三次卷子结构完全一样（客观 58 + 主观 92 = 150），同类题可以直接横着看。');
+  h.push('<br><b>关于分数：</b>一次考试的分数受题目难度影响很大，'
+    +'看"比班均高还是低"比看绝对分数更靠得住。');
+  h.push('<br><b>关于错题：</b>本页只标注了你答的选项，具体解法请对照试卷和老师的讲评。');
+  h.push('<button class="back" onclick="goBack()">← 查看其他同学</button>');
+  h.push('</div>');
+  return h.join('');
+}
+
+// ===== 登录版：只渲染接口返回的那一个学生，页面内不含任何学生数据 =====
+var report = document.getElementById('report');
+var stateEl = document.getElementById('state');
+
+function showState(msg, isErr){
+  stateEl.style.display = '';
+  stateEl.textContent = msg;
+  stateEl.className = 'state' + (isErr ? ' err' : '');
+  report.classList.remove('on');
+  report.innerHTML = '';
+}
+
+var handled = false;
+function handleStatus(code){
+  handled = true;
+  if(code === 401){ location.replace('/student/login.html'); return; }
+  if(code === 404){ showState('暂无你的复盘数据'); return; }
+  showState('数据加载失败（HTTP ' + code + '），请刷新重试。', true);
+}
+
+fetch('/student-api/my-review', {
+  credentials: 'include',
+  headers: {'Accept': 'application/json'},
+  cache: 'no-store'
+}).then(function(r){
+  if(!r.ok){ handleStatus(r.status); return null; }
+  return r.json();
+}).then(function(rec){
+  if(handled) return;                          // 401/404/其他状态码已处理
+  if(!rec){ showState('暂无你的复盘数据'); return; }
+  if(rec.student) rec = rec.student;          // 兼容 {student:{...}} 包装
+  try{
+    report.innerHTML = buildReport(rec, null);
+    report.classList.add('on');
+    stateEl.style.display = 'none';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }catch(e){
+    showState('数据格式异常，请联系老师。', true);
+  }
+}).catch(function(){
+  showState('网络异常，暂时读不到你的复盘数据。', true);
+});
+</script>
+</body></html>
