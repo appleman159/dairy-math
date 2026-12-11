@@ -83,8 +83,13 @@ async function api(path, opts) {
 }
 
 function goAfterLogin(user) {
-  if (user.must_change_password === 1 || user.must_change_password === true) {
+  if (user.must_change_password) {
     location.href = 'change-password.html';
+    return;
+  }
+  var next = new URLSearchParams(location.search).get('next') || '';
+  if (next.charAt(0) === '/' && next.charAt(1) !== '/') {
+    location.href = next;
   } else if (user.role === 'teacher') {
     location.href = 'teacher.html';
   } else {
