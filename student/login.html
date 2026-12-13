@@ -88,7 +88,10 @@ function goAfterLogin(user) {
     return;
   }
   var next = new URLSearchParams(location.search).get('next') || '';
-  if (next.charAt(0) === '/' && next.charAt(1) !== '/') {
+  if (user.username === 'peixi' || user.username === 'yitong') {
+    // peixi/yitong 登录后直达模拟题课件（2026-12-13 用户定）
+    location.href = '/student-api/teacher/files/shantou-gaosan/index.html';
+  } else if (next.charAt(0) === '/' && next.charAt(1) !== '/') {
     location.href = next;
   } else if (user.role === 'teacher') {
     location.href = 'teacher.html';

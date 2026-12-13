@@ -488,7 +488,7 @@ async function init() {
       // test1 是老师的测试号，复盘入口直达教师版（可输入名字查全部）
       document.getElementById('reviewLink').href = '/student-api/teacher/files/stage2-review.html';
     }
-    if (me.username === 'zihan') {
+    if (['zihan','peixi','yitong'].indexOf(me.username) >= 0) {
       // zihan 是校外账号，不显示阶段考二复盘
       document.getElementById('reviewCard').style.display = 'none';
     }
