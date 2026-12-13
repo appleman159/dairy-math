@@ -92,7 +92,7 @@ body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", 
     <p class="welcome" id="welcome">你好</p>
     <p class="meta"><span id="classLine"></span><span id="userLine"></span></p>
   </div>
-  <div class="card">
+  <div class="card" id="reviewCard">
     <h2>阶段考二复盘</h2>
     <p class="meta" style="margin-bottom:12px;">看你这次阶段考二的个人复盘报告</p>
     <a class="btn" id="reviewLink" href="review.html" style="display:inline-block;text-decoration:none;">查看我的复盘 →</a>
@@ -487,6 +487,10 @@ async function init() {
     if (me.username === 'test1') {
       // test1 是老师的测试号，复盘入口直达教师版（可输入名字查全部）
       document.getElementById('reviewLink').href = '/student-api/teacher/files/stage2-review.html';
+    }
+    if (me.username === 'zihan') {
+      // zihan 是校外账号，不显示阶段考二复盘
+      document.getElementById('reviewCard').style.display = 'none';
     }
     loadAll();
   } catch (e) {
