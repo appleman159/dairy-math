@@ -113,6 +113,7 @@ body{
 .traj td{font-variant-numeric:tabular-nums}
 .traj tr:last-child td{border-bottom:none}
 .traj .cur{background:var(--blue-l);font-weight:600;color:var(--blue)}
+.trajchart{display:block;max-width:100%;height:auto}
 
 /* ---------- 小题表 ---------- */
 .qtable{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
@@ -132,6 +133,21 @@ body{
 .badge.hard{background:var(--green-l);color:var(--green)}
 
 /* ---------- 跨考试横比 ---------- */
+
+/* 阶段考1回看 + 期末规划 */
+.s1tbl,.ftbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.s1tbl th,.s1tbl td,.ftbl th,.ftbl td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:center}
+.s1tbl th,.ftbl th{background:#f8fafc;color:var(--ink3);font-weight:500;font-size:12.5px}
+.s1tbl td.nm,.ftbl td.nm{text-align:left;font-size:13px;color:var(--ink2);padding-left:9px;white-space:nowrap}
+.s1tbl td.dn,.ftbl td.dn{background:var(--red-l)}
+.s1tbl td.up,.ftbl td.up{background:var(--green-l)}
+.s1tbl td b,.ftbl td b{font-variant-numeric:tabular-nums}
+.ftbl td.lv{white-space:nowrap;font-size:12.5px}
+.ftbl tr.w{background:#fff8ec}
+.ftbl td.tip{text-align:left;font-size:12.5px;color:var(--ink3);line-height:1.4;padding-left:10px}
+.ftbl td.lv{font-weight:600}
+.lv-w{color:var(--red)} .lv-n{color:#a86b00} .lv-s{color:var(--green)}
+
 .long{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
 .long th,.long td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center}
 .long th{background:#f8fafc;color:var(--ink3);font-weight:500;font-size:12.5px}
@@ -291,6 +307,47 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
 
 var LONG_EXAMS = ['高一阶二', '高一期末', '高二阶二'];
 
+// 四次考试走势折线图（原生 SVG，不依赖外部库）
+function trendChart(traj){
+  var pts=[], labels=[];
+  for(var i=0;i<traj.length;i++){
+    var v=traj[i].score;
+    if(v==null) continue;
+    pts.push({i:i, v:Number(v), name:traj[i].exam});
+  }
+  if(pts.length<2) return '';
+  var W=760, H=170, padL=44, padR=16, padT=22, padB=34;
+  var vals=pts.map(function(p){return p.v;});
+  var lo=Math.min.apply(null,vals), hi=Math.max.apply(null,vals);
+  var span=Math.max(12, hi-lo), lo2=Math.floor((lo-span*0.25)/5)*5, hi2=Math.ceil((hi+span*0.25)/5)*5;
+  function X(i){ return padL+(W-padL-padR)*(traj.length===1?0:i/(traj.length-1)); }
+  function Y(v){ return padT+(H-padT-padB)*(hi2-v)/(hi2-lo2); }
+  var o=[];
+  o.push('<svg class="trajchart" viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" preserveAspectRatio="xMidYMid meet">');
+  // 横向网格 + y 刻度
+  var step=(hi2-lo2)/4;
+  for(var k=0;k<=4;k++){
+    var v=lo2+step*k, y=Y(v);
+    o.push('<line x1="'+padL+'" y1="'+y.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+y.toFixed(1)+'" stroke="#e3e9f0" stroke-width="1"/>');
+    o.push('<text x="'+(padL-7)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" font-size="11" fill="#8794a5">'+Math.round(v)+'</text>');
+  }
+  // 折线
+  var line=pts.map(function(p){return X(p.i).toFixed(1)+','+Y(p.v).toFixed(1);}).join(' ');
+  o.push('<polyline points="'+line+'" fill="none" stroke="#2563b8" stroke-width="2.4" stroke-linejoin="round"/>');
+  // 点 + 数值 + x 标签
+  pts.forEach(function(p,idx){
+    var x=X(p.i).toFixed(1), y=Y(p.v).toFixed(1);
+    var last=(idx===pts.length-1);
+    o.push('<circle cx="'+x+'" cy="'+y+'" r="4.6" fill="'+(last?'#c0392b':'#2563b8')+'"/>');
+    o.push('<text x="'+x+'" y="'+(Y(p.v)-11).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="600" fill="'+(last?'#c0392b':'#2563b8')+'">'+Math.round(p.v)+'</text>');
+    var nm=p.name.replace('高一阶段考二','高一阶二').replace('高二阶段考1','高二阶1').replace('高二阶段考2','高二阶2');
+    o.push('<text x="'+x+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="#5a6b80">'+esc(nm)+'</text>');
+  });
+  o.push('</svg>');
+  return o.join('');
+}
+
+
 // 传入一条学生记录（字段同 data.json 的每条），返回整份报告的 HTML
 // avg 为班级统计（登录版拿不到，传 null）
 function buildReport(s, avg){
@@ -327,6 +384,7 @@ function buildReport(s, avg){
       +'<td'+cur+'>'+(t.grade_rank==null?'—':fmt(t.grade_rank))+'</td></tr>');
   });
   h.push('</table>');
+  h.push('<div style="margin-top:10px">'+trendChart(s.traj)+'</div>');
   h.push('<p style="font-size:13px;color:var(--ink3);margin-top:10px">'
     + (avg
         ? '本班均分 '+avg.avg+' 分（中位 '+avg.median+'），客观均分 '+avg.obj_avg+'、主观均分 '+avg.sub_avg+'。'
@@ -358,6 +416,37 @@ function buildReport(s, avg){
       +'格子里是「你得的分数 / 该题组满分」，下面是得分率。'
       +'底色绿 = 比班均高 6 个百分点以上，红 = 比班均低 6 个百分点以上。'
       +'「—」表示那次考试没考这一类题（高一两次都没有圆锥曲线）。</p>');
+    h.push('</div>');
+  }
+
+  // ---- 阶段考1回看 ----
+  if(s.s1){
+    h.push('<div class="sec"><h3>阶段考1：回看当时的答题</h3>');
+    h.push('<p>'+md(T.s1||'')+'</p>');
+    h.push('<table class="s1tbl"><tr><th>知识点</th><th>阶段考1</th><th>阶段考2</th><th>变化</th></tr>');
+    var S1MAP=[['16','6','三角恒等变换',15,5],['18','16','解三角形',17,15],
+               ['19','16','解三角形最值',17,15],['8','8','立体几何最值',5,5],
+               ['17','18','解析几何',15,17],['fill','fill','填空题',15,15]];
+    // 阶段考2逐题分：客观题在 obj_detail，解答题在 big_detail，填空在 fill_score
+    function q2score(q){
+      if(q==='fill') return s.fill_score;
+      var all=(s.obj_detail||[]).concat(s.big_detail||[]);
+      for(var i=0;i<all.length;i++){ if(all[i].q===q) return all[i].got; }
+      return 0;
+    }
+    S1MAP.forEach(function(m){
+      var v1=s.s1.sc[m[0]]/m[3]*100;
+      var v2=q2score(m[1])/m[4]*100;
+      var d=v2-v1;
+      var c=d<=-20?'dn':d>=20?'up':'';
+      h.push('<tr'+(c?' class="'+c+'"':'')+'><td class="nm">'+m[2]+'</td>'
+        +'<td><b>'+Math.round(v1)+'%</b></td><td><b>'+Math.round(v2)+'%</b></td>'
+        +'<td>'+(d>=0?'+':'')+Math.round(d)+'pt</td></tr>');
+    });
+    h.push('</table>');
+    h.push('<p style="font-size:12.5px;color:var(--ink3);margin-top:8px">'
+      +'按<b>知识点</b>对应，不是同题号——阶段考1第18题是正弦定理，阶段考2第18题是双曲线，不可直接比。'
+      +'填空只有三题合计分，无法拆成12/13/14单题。</p>');
     h.push('</div>');
   }
 
@@ -425,6 +514,26 @@ function buildReport(s, avg){
     +'绿色 = 高于班均 5 个百分点以上；红色 = 低于班均 5 个百分点以上。</p>');
   h.push('</div>');
 
+  // ---- 期末考规划 ----
+  if(s.final_items && s.final_items.length){
+    h.push('<div class="sec"><h3>期末考：按考点规划</h3>');
+    h.push('<p>'+md(T.final||'')+'</p>');
+    h.push('<table class="ftbl"><tr><th>期末考点</th><th>阶段考1</th><th>阶段考2</th><th>判断</th><th>怎么练</th></tr>');
+    s.final_items.forEach(function(x){
+      var lv=x.level, lc=lv==='薄弱'?'lv-w':lv==='新增'?'lv-n':'lv-s';
+      var c1=x.v1==null?'<td>—</td>':'<td'+(x.v1<45?' class="dn"':'')+'><b>'+x.v1+'%</b></td>';
+      var c2=x.v2==null?'<td>—</td>':'<td'+(x.v2<45?' class="dn"':'')+'><b>'+x.v2+'%</b></td>';
+      h.push('<tr'+(lv==='薄弱'?' class="w"':'')+'><td class="nm">'+esc(x.name)+'</td>'
+        +c1+c2+'<td class="lv '+lc+'">'+lv+'</td>'
+        +'<td class="tip">'+esc(x.tip)+'</td></tr>');
+    });
+    h.push('</table>');
+    h.push('<p style="font-size:12.5px;color:var(--ink3);margin-top:8px">'
+      +'「—」= 该考点两次都没考过，没有历史数据。得分率取两次相关题，<b>低于 45% 标红</b>。'
+      +'数列是期末新增内容，所有人起点相同。</p>');
+    h.push('</div>');
+  }
+
   // ---- 行动清单 ----
   h.push('<div class="sec"><h3>接下来怎么做</h3>');
   h.push('<ol class="todo">');
@@ -441,7 +550,8 @@ function buildReport(s, avg){
   h.push('<b>这份报告是怎么来的：</b>数据来自你的答题卡逐题批改结果，'
     +'「班均」指本班同学该题的平均得分，不是及格线。'
     +'「从高一到现在」那一节，是把高一阶段考二、高一期末、高二阶段考2 三次的答题卡放在一起比——'
-    +'三次卷子结构完全一样（客观 58 + 主观 92 = 150），同类题可以直接横着看。');
+    +'三次卷子结构完全一样（客观 58 + 主观 92 = 150），同类题可以直接横着看。'
+    +'「阶段考1」那一节按知识点对应比较，不按题号。');
   h.push('<br><b>关于分数：</b>一次考试的分数受题目难度影响很大，'
     +'看"比班均高还是低"比看绝对分数更靠得住。');
   h.push('<br><b>关于错题：</b>本页只标注了你答的选项，具体解法请对照试卷和老师的讲评。');
