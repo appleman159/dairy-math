@@ -737,9 +737,9 @@ img, svg{ -webkit-user-drag:none; -webkit-touch-callout:none; }
 .card{ padding:11px 18px; margin-bottom:8px; }
 .card-h{ font-size:36px; margin-bottom:3px; }
 .t-step{ line-height:1.5; }
-/* 作业分行：圈号占固定宽，续行占位对齐 */
-.hw-line{ display:flex; align-items:baseline; gap:0; }
-.hw-dot{ flex:0 0 auto; width:1.45em; font-weight:900; color:#0e6b66; }
+/* 作业分行：圈号占固定宽，续行占位对齐；正文按卡片正文字号，避免继承 body 的 16px */
+.hw-line{ display:flex; align-items:baseline; gap:0; font-size:34px; font-size:var(--fs-body,34px); line-height:1.5; color:#111827; color:var(--ink,#111827); font-weight:600; }
+.hw-dot{ flex:0 0 auto; width:1.45em; font-size:34px; font-size:var(--fs-body,34px); font-weight:900; color:#0e6b66; color:var(--accent,#0e6b66); }
 /* 多图切换实验室：按钮互斥切换小问图象 */
 .swlab{ width:100%; min-width:0; display:flex; flex-direction:column; gap:6px; }
 .swlab svg{ width:100%; height:auto; display:block; }
@@ -1304,6 +1304,54 @@ window.MB_FIG = (function () {
 
 
   /* --------------------------------------------------------------------------
+     5b. 谢尔宾斯基三角形（教材 4.1 例 4：着色三角形个数 1,3,9,27）
+     -------------------------------------------------------------------------- */
+  function sierpinski(o) {
+    o = o || {};
+    var W = o.w || 800, H = o.h || 230;
+    var levels = o.levels || 4;
+    var side = o.side || 118;
+    var triH = side * Math.sqrt(3) / 2;
+    var gap = (W - 56) / levels;
+    var top = 18, base = top + triH;
+    var fill = o.fill || '#0e9aa7';
+    var g = '', i, k;
+
+    function collect(t, bl, br, depth, out) {
+      if (depth <= 0) {
+        out.push([t[0], t[1], bl[0], bl[1], br[0], br[1]]);
+        return;
+      }
+      var m12 = [(t[0] + bl[0]) / 2, (t[1] + bl[1]) / 2];
+      var m23 = [(bl[0] + br[0]) / 2, (bl[1] + br[1]) / 2];
+      var m31 = [(br[0] + t[0]) / 2, (br[1] + t[1]) / 2];
+      collect(t, m12, m31, depth - 1, out);
+      collect(m12, bl, m23, depth - 1, out);
+      collect(m31, m23, br, depth - 1, out);
+    }
+    function pts(p) {
+      return p[0] + ',' + p[1] + ' ' + p[2] + ',' + p[3] + ' ' + p[4] + ',' + p[5];
+    }
+
+    for (i = 0; i < levels; i++) {
+      var cx = 28 + gap * (i + 0.5);
+      var t = [cx, top], bl = [cx - side / 2, base], br = [cx + side / 2, base];
+      var tris = [];
+      collect(t, bl, br, i, tris);
+      for (k = 0; k < tris.length; k++) {
+        g += '<polygon points="' + pts(tris[k]) + '" fill="' + fill + '"/>';
+      }
+      g += '<polygon points="' + pts([t[0], t[1], bl[0], bl[1], br[0], br[1]]) +
+        '" fill="none" stroke="#94a3b8" stroke-width="1.5"/>';
+      g += txt(cx, base + 32, '(' + (i + 1) + ')', 18, C.mut);
+      g += txt(cx, base + 60, String(Math.pow(3, i)), 24, C.hi);
+    }
+    g += txt(W / 2, H - 10, '着色三角形个数依次为 1，3，9，27', 19, C.mut);
+    return svg(W, H, g);
+  }
+
+
+  /* --------------------------------------------------------------------------
      6. 单指锁输入绑定（与最新母版一致：第二根手指不抢笔画）
      引擎通过 window.MB_INPUT(canvas, onDown, onMove, onUp) 调用
      -------------------------------------------------------------------------- */
@@ -1404,7 +1452,7 @@ window.MB_FIG = (function () {
     C: C, svg: svg, ln: ln, dot: dot, ring: ring, txt: txt, arrow: arrow, bar: bar,
     niceStep: niceStep, topOf: topOf, tex: tex, T: T, TV: TV, axes: axes,
     plotBody: plotBody, plot: plot, listDots: listDots, explore: explore,
-    switchLab: switchLab, stack: stack, domino: domino
+    switchLab: switchLab, stack: stack, domino: domino, sierpinski: sierpinski
   };
 })();
 </script>
