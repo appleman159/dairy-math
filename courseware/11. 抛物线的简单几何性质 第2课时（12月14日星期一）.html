@@ -720,9 +720,10 @@ img, svg{ -webkit-user-drag:none; -webkit-touch-callout:none; }
    注意：cn/df/cp 三个包裹层必须在此登记，否则 SVG 的 width:100% 失去参照，
    按固有尺寸 300px 塌缩渲染，图永远显小（p04 反复“图小”的根因）。 */
 .fig-card > .lr-wrap, .fig-card > .mc-wrap, .fig-card > .sec-wrap, .fig-card > .qz-wrap,
-.fig-card > .cn-wrap, .fig-card > .df-wrap, .fig-card > .cp-wrap { width:100%; min-width:0; }
-/* 位置关系 / 例1 / 例2 / 例4：按住直线可拖动（转动或平移） */
+.fig-card > .cn-wrap, .fig-card > .df-wrap, .fig-card > .cp-wrap, .fig-card > .kv-wrap { width:100%; min-width:0; }
+/* 位置关系 / 例1 / 例2 / 例4：按住直线可拖动（转动或平移）；例5变式：按住直线 l 平移 */
 .lr-svg{ cursor:grab; }
+.kv-svg{ cursor:grab; }
 
 </style>
 </head>
@@ -1081,17 +1082,35 @@ function inputPoint(e) {
   if (e.changedTouches && e.changedTouches.length) { return e.changedTouches[0]; }
   return e;
 }
-function bindDrawInput(el, onDown, onMove, onUp) {
+function bindDrawInput(el, onDown, onMove, onUp, onCancel) {
   if (!el) { return; }
   var last = '';
-  var pid = null;   /* 单指锁：只允许一根手指拖动，其余手指一律忽略 */
+  var pid = null;   /* 单指锁：同一时刻只认一个指针；触控笔可抢占手掌/手指的笔画 */
+  var lastPt = null;
+  var activePtype = '';
+  function reset() { last = ''; pid = null; lastPt = null; activePtype = ''; }
   function down(e, type) {
-    if (pid !== null) { return; }              /* 已有手指在拖 → 忽略后续手指（禁止多点触屏） */
+    var isPen = (type === 'p' && e && e.pointerType === 'pen');
+    /* 笔优先：触控笔落下时若当前是手指/手掌笔画（一体机上手掌常先碰到屏），
+       丢弃这段笔画（取消而非提交），再由笔接管 */
+    if (isPen && pid !== null && activePtype === 'touch') {
+      if (typeof onCancel === 'function') { onCancel(lastPt, e); } else { onUp(lastPt, e); }
+      if (typeof dragIdle === 'function') { dragIdle(); }
+      reset();
+    }
+    if (pid !== null) { return; }              /* 已有指针在拖 → 忽略后续指针（禁止多点触屏、手掌不抢笔） */
     if (e && e.isPrimary === false) { return; }
+    /* 掌托过滤：接触面积明显偏大的触摸视为手掌（部分驱动不上报尺寸，此时自动跳过） */
+    if (type === 'p' && e && e.pointerType === 'touch' && e.width > 1 && e.height > 1 && e.width * e.height > 6400) {
+      if (e.cancelable) { e.preventDefault(); }
+      return;
+    }
     var pt = inputPoint(e);
     if (!pt) { return; }
     last = type;
     pid = (e && (e.pointerId != null)) ? e.pointerId : 0;
+    activePtype = (type === 'p' && e && e.pointerType) ? e.pointerType : (type === 't' ? 'touch' : 'mouse');
+    lastPt = pt;
     /* 拖动期间记忙，松手后恢复 */
     if (typeof dragBusy === 'function') { dragBusy(true); }
     onDown(pt, e);
@@ -1100,7 +1119,23 @@ function bindDrawInput(el, onDown, onMove, onUp) {
   function move(e, type) {
     if (last !== type) { return; }
     if (pid !== null && e && (e.pointerId != null) && e.pointerId !== pid) { return; }
+    /* 触控/笔的 pointermove 会被浏览器按帧合并：取合并的原始采样点逐点回调，笔迹更顺滑 */
+    if (type === 'p' && e && e.getCoalescedEvents) {
+      var list = null;
+      try { list = e.getCoalescedEvents(); } catch (err) { list = null; }
+      if (list && list.length > 1) {
+        for (var i = 0; i < list.length; i++) {
+          var cp = list[i];
+          if (!cp || cp.clientX == null) { continue; }
+          lastPt = cp;
+          onMove(cp, cp);
+        }
+        return;
+      }
+    }
     var pt = inputPoint(e);
+    if (!pt) { return; }
+    lastPt = pt;
     onMove(pt, e);
   }
   function up(e, type) {
@@ -1108,8 +1143,7 @@ function bindDrawInput(el, onDown, onMove, onUp) {
     if (pid !== null && e && (e.pointerId != null) && e.pointerId !== pid) { return; }
     var pt = inputPoint(e);
     onUp(pt, e);
-    last = '';
-    pid = null;
+    reset();
     if (typeof dragIdle === 'function') { dragIdle(); }
   }
   /* Pointer Events：鼠标 + 触控笔 + 手指统一走这一套 */
@@ -4602,18 +4636,149 @@ window.MB_LAB_TOGGLE_RAD = function (btn) {
     bindDrawInput(svg, onDown, onMove, onUp);
   }
 
+  /* ===================== 组件 kv：双曲线斜率之和定值（例5变式·2022高考） ===================== */
+  /* C: x²/2 − y² = 1，A(2,1)，l: y = −x + m 交 C 于 P、Q；按住直线 l 平移，k_AP + k_AQ = 0 恒成立 */
+  var KV = { m: 1.35, mMin: 1.02, mMax: 1.6, W: 800, H: 380, box: [-6.2, 6.2, -3.9, 2.3] };
+
+  function kvState(wrap) {
+    var st = wrap.__st;
+    if (!st) {
+      st = { m: KV.m, mMin: KV.mMin, mMax: KV.mMax, W: KV.W, H: KV.H, box: KV.box.slice() };
+      var g = function (nm, df) { var v = wrap.getAttribute(nm); return (v === null || v === '') ? df : parseFloat(v); };
+      st.m = g('data-kv-m', st.m); st.mMin = g('data-kv-mmin', st.mMin); st.mMax = g('data-kv-mmax', st.mMax);
+      st.W = g('data-kv-w', st.W); st.H = g('data-kv-h', st.H);
+      var bx = wrap.getAttribute('data-kv-box');
+      if (bx) { var q = bx.split(','); st.box = [+q[0], +q[1], +q[2], +q[3]]; }
+      wrap.__st = st;
+    }
+    return st;
+  }
+  function kvGeom(st) {
+    /* l: y = −x + m 代入 x²/2 − y² = 1 得 y² + 2my + 2 − m² = 0，y = −m ± √(2m²−2) */
+    var m = st.m, d = Math.sqrt(Math.max(0, 2 * m * m - 2));
+    var A = { u: 2, v: 1 };
+    var P = { u: 2 * m - d, v: -m + d }, Q = { u: 2 * m + d, v: -m - d };
+    return { A: A, P: P, Q: Q, kAP: (P.v - A.v) / (P.u - A.u), kAQ: (Q.v - A.v) / (Q.u - A.u), kl: -1 };
+  }
+  function kvReadHtml(st) {
+    var G = kvGeom(st);
+    return '$k_{AP}=' + fmt2(G.kAP) + '$　$k_{AQ}=' + fmt2(G.kAQ) + '$（$k_{AP}+k_{AQ}=0$）　$k_l=' + fmt2(G.kl) + '$ **（定值）**';
+  }
+  function kvDrawOne(wrap) {
+    var g = wrap.querySelector('.kv-g');
+    if (!g) { return; }
+    var st = kvState(wrap), W = st.W, H = st.H;
+    var f = fitBox('right', W, H, st.box[0], st.box[1], st.box[2], st.box[3]), map = f.map;
+    var O = map.to(0, 0), s2 = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fbfdff"/>';
+    s2 += drawAxes(O[0], O[1], W, H, null, null, true, false);
+    var vTop = map.from(0, 0)[1], vBot = map.from(0, H)[1], uMax = Math.max(map.from(W, 0)[0], map.from(W, H)[0]);
+    /* 渐近线 y = ±x/√2 与双曲线 x²/2 − y² = 1（a² = 2，b² = 1） */
+    s2 += longLine(map, W, H, 0, 0, 1, 1 / Math.SQRT2) + ' stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="7 6"/>';
+    s2 += longLine(map, W, H, 0, 0, 1, -1 / Math.SQRT2) + ' stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="7 6"/>';
+    var k, sg, d, v, u, q;
+    for (k = 0; k < 2; k++) {
+      sg = k ? -1 : 1; d = '';
+      for (v = vBot - 0.08; v <= vTop + 0.08; v += 0.06) {
+        u = sg * Math.SQRT2 * Math.sqrt(1 + v * v);
+        if (Math.abs(u) > uMax + 0.3) { continue; }
+        q = map.to(u, v);
+        d += (d ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1);
+      }
+      s2 += '<path d="' + d + '" fill="none" stroke="#2563eb" stroke-width="3"/>';
+    }
+    var G = kvGeom(st), A = map.to(G.A.u, G.A.v), P = map.to(G.P.u, G.P.v), Q = map.to(G.Q.u, G.Q.v);
+    /* 直线 AP、AQ 与 l 都画整条直线 */
+    s2 += longLine(map, W, H, G.A.u, G.A.v, G.P.u - G.A.u, G.P.v - G.A.v) + ' stroke="#d97706" stroke-width="3"/>';
+    s2 += longLine(map, W, H, G.A.u, G.A.v, G.Q.u - G.A.u, G.Q.v - G.A.v) + ' stroke="#d97706" stroke-width="3"/>';
+    s2 += longLine(map, W, H, 0, st.m, 1, -1) + ' stroke="#0e6b66" stroke-width="3.5"/>';
+    s2 += '<circle cx="' + A[0].toFixed(1) + '" cy="' + A[1].toFixed(1) + '" r="7.5" fill="#dc2626" stroke="#fff" stroke-width="2"/>';
+    s2 += '<circle cx="' + P[0].toFixed(1) + '" cy="' + P[1].toFixed(1) + '" r="8.5" fill="#0e6b66" stroke="#fff" stroke-width="2"/>';
+    s2 += '<circle cx="' + Q[0].toFixed(1) + '" cy="' + Q[1].toFixed(1) + '" r="8.5" fill="#0e6b66" stroke="#fff" stroke-width="2"/>';
+    /* 标注：一律 T/TV 数学字体，出框不画 */
+    var lx, ly, pt;
+    if (txtIn(A[0] + 14, A[1] - 10, W, H)) { s2 += T(TV('A'), 'num', A[0] + 14, A[1] - 10, 'start', '#dc2626', null, true); }
+    if (txtIn(P[0] - 15, P[1] + 12, W, H)) { s2 += T(TV('P'), 'num', P[0] - 15, P[1] + 12, 'end', '#0e6b66', null, true); }
+    if (txtIn(Q[0] - 16, Q[1] + 22, W, H)) { s2 += T(TV('Q'), 'num', Q[0] - 16, Q[1] + 22, 'end', '#0e6b66', null, true); }
+    pt = map.to(st.m - vTop + 0.75, vTop - 0.75);
+    lx = pt[0] - 18; ly = pt[1] + 12;
+    if (txtIn(lx, ly, W, H)) { s2 += T(TV('l'), 'num', lx, ly, 'end', '#0e6b66', null, true); }
+    pt = map.to(Math.SQRT2 * Math.sqrt(1 + 1.6 * 1.6), 1.6);
+    lx = pt[0] + 22; ly = pt[1] + 10;
+    if (txtIn(lx, ly, W, H)) { s2 += T(TV('C'), 'num', lx, ly, 'start', '#2563eb', null, true); }
+    g.innerHTML = s2;
+    renderRead(wrap.querySelector('.kv-read'), kvReadHtml(st));
+  }
+  function kvDraw() {
+    var ws = document.querySelectorAll('.kv-wrap');
+    for (var i = 0; i < ws.length; i++) { kvDrawOne(ws[i]); }
+  }
+  function kvHtml(opt) {
+    opt = opt || {};
+    var W = opt.W || KV.W, H = opt.H || KV.H;
+    var m = (opt.m != null) ? opt.m : KV.m;
+    var mMin = (opt.mMin != null) ? opt.mMin : KV.mMin, mMax = (opt.mMax != null) ? opt.mMax : KV.mMax;
+    var box = opt.box || KV.box;
+    return '<div class="kv-wrap" data-kv-m="' + m + '" data-kv-mmin="' + mMin + '" data-kv-mmax="' + mMax + '" data-kv-w="' + W + '" data-kv-h="' + H +
+      '" data-kv-box="' + box.join(',') + '">' +
+      '<svg class="mfig kv-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" style="width:100%;max-width:' + W + 'px;height:auto"><g class="kv-g"></g></svg>' +
+      '<div class="fig-read kv-read hide"></div>' +
+    '</div>';
+  }
+  function kvBind() {
+    var ws = document.querySelectorAll('.kv-wrap');
+    for (var i = 0; i < ws.length; i++) {
+      (function (wrap) {
+        var svg = wrap.querySelector('.kv-svg');
+        if (svg && !svg.getAttribute('data-bound')) { svg.setAttribute('data-bound', '1'); kvBindDrag(svg, wrap); }
+      })(ws[i]);
+    }
+  }
+  function kvBindDrag(svg, wrap) {
+    var dragging = false, base = 0;
+    function modelPt(e) {
+      var r = svg.getBoundingClientRect();
+      if (!r.width || !r.height) { return null; }
+      var st = kvState(wrap);
+      var f = fitBox('right', st.W, st.H, st.box[0], st.box[1], st.box[2], st.box[3]);
+      var q = [(e.clientX - r.left) / r.width * st.W, (e.clientY - r.top) / r.height * st.H];
+      return { uv: f.map.from(q[0], q[1]), s: f.s };
+    }
+    function onDown(e) {
+      if (annotActive()) { return; }
+      var q = modelPt(e); if (!q) { return; }
+      var st = kvState(wrap);
+      /* 按住直线 l（x + y − m = 0）30px 以内才响应，随后沿法线方向平移 */
+      var dd = Math.abs(q.uv[0] + q.uv[1] - st.m) / Math.SQRT2 * q.s;
+      if (dd > 30) { return; }
+      base = st.m - (q.uv[0] + q.uv[1]);
+      dragging = true;
+    }
+    function onMove(e) {
+      if (!dragging) { return; }
+      var q = modelPt(e); if (!q) { return; }
+      var st = kvState(wrap);
+      var m = q.uv[0] + q.uv[1] + base;
+      if (m < st.mMin) { m = st.mMin; }
+      if (m > st.mMax) { m = st.mMax; }
+      st.m = m;
+      kvDrawOne(wrap);
+    }
+    function onUp() { dragging = false; }
+    bindDrawInput(svg, onDown, onMove, onUp);
+  }
+
   /* ===================== 导出 ===================== */
   var F = window.MB_FIG;
   if (F) {
-    F.lr = lrHtml; F.mc = mcHtml; F.sec = secHtml; F.cn = cnHtml; F.df = dfHtml; F.ex7 = ex7Html; F.cp = cpHtml;
+    F.lr = lrHtml; F.mc = mcHtml; F.sec = secHtml; F.cn = cnHtml; F.df = dfHtml; F.ex7 = ex7Html; F.cp = cpHtml; F.kv = kvHtml;
     F.lrState = LR; F.mcState = MC;
     F.T = T; F.TV = TV; F.axes = drawAxes;   /* 供 dh（极点与极线）复用同一套标注与坐标轴 */
   }
   var oldInit = window.MB_FIG_INIT;
   window.MB_FIG_INIT = function () {
     if (oldInit) { oldInit(); }
-    lrBind(); mcBind(); secBind(); dfBind(); cpBind();
-    lrDraw(); mcDraw(); secDraw(); dfDraw(); cpDraw();
+    lrBind(); mcBind(); secBind(); dfBind(); cpBind(); kvBind();
+    lrDraw(); mcDraw(); secDraw(); dfDraw(); cpDraw(); kvDraw();
   };
 
 })();
@@ -5112,10 +5277,26 @@ window.MB_PAGES = [
         { s: 1, h: '<div class="card"><div class="card-h">解法二 · 设 $x-1=m(y-2)$</div><div class="t-step">设直线 $x-1=m(y-2)$，即 $x=my+1-2m$，联立 $y^2=4x$ 得<br>$y^2-4my+8m-4=0$，由韦达定理 $y_1y_2=8m-4$．<br>又 $k_{PA}=\\frac{y_1-2}{x_1-1}=\\frac{4}{y_1+2}=\\frac{1}{m}$，得 $y_1=4m-2$，$x_1=(2m-1)^2$．<br>把 $m$ 换成 $-m$ 得 $y_2=-4m-2$，$x_2=(2m+1)^2$．<br>所以 $k_{AB}=\\frac{8m}{(2m-1)^2-(2m+1)^2}=-1$．</div></div>' }
       ] },
       { label: '解法三', right: [
-        { s: 1, h: '<div class="card"><div class="card-h">解法三 · 设直线 $AB$ 联立</div><div class="t-step">设 $AB:y=kx+b$，与 $y^2=4x$ 联立得 $ky^2-4y+4b=0$，<br>由韦达定理 $y_1+y_2=\\frac{4}{k}$．<br>由 $k_{PA}+k_{PB}=0$ 得 $\\frac{4}{y_1+2}+\\frac{4}{y_2+2}=0$，即 $y_1+y_2=-4$．<br>所以 $\\frac{4}{k}=-4$，得 $k=-1$ 为定值．</div></div>' }
+        { s: 1, h: '<div class="card"><div class="card-h">解法三 · 设 $AB:x=my+a$</div><div class="t-step">设 $AB:x=my+a$，代入 $y^2=4x$ 消去 $x$ 得 $y^2-4my-4a=0$，<br>由韦达定理 $y_1+y_2=4m$，$y_1y_2=-4a$．①<br>由 $k_{PA}+k_{PB}=0$ 得 $\\frac{y_1-2}{x_1-1}+\\frac{y_2-2}{x_2-1}=0$，<br>把 $x_1=my_1+a$，$x_2=my_2+a$ 代入并整理，<br>得 $2my_1y_2+(a-1-2m)(y_1+y_2)$<br>$-4(a-1)=0$．②<br>由①②得 $-8ma+4m(a-1-2m)$<br>$-4(a-1)=0$，<br>整理得 $(m+1)(a+2m-1)=0$．<br>因为直线 $AB$ 不过点 $P(1,2)$，所以 $a+2m-1\\ne 0$，<br>故 $m=-1$，所以 $k_{AB}=\\frac{1}{m}=-1$ 为定值．</div></div>' }
       ] }
     ]
   }
+},
+{
+  id: 'p10b', stage: '探究四·综合应用', type: 'example', nav: '例 5 变式', typeLabel: '例题',
+  tag: '例 5 变式 · 2022 高考', title: '例 5 变式', src: '2022 高考题',
+  method: '点代入定 $a$ → 设线联立 → 韦达定理 → 斜率之和为 $0$ → 因式分解',
+  split: 56,
+  fig: { size: 'L', side: 'bottom', svg: MB_FIG.kv({ m: 1.35, H: 380 }) },
+  left: [
+    { s: 0, h: '<div class="card"><div class="t-body">已知点 $A(2,1)$ 在双曲线 $C:\\frac{x^2}{a^2}-\\frac{y^2}{a^2-1}=1\\,(a&gt;1)$ 上<span class="zh-p">，</span>直线 $l$ 交 $C$ 于 $P,Q$ 两点<span class="zh-p">，</span>直线 $AP,AQ$ 的斜率之和为 $0$．<br>(1) 求 $l$ 的斜率<span class="zh-p">；</span></div></div>' }
+  ],
+  right: [
+    { s: 1, h: '<div class="card"><div class="card-h">解 (1) · 求双曲线方程</div><div class="t-step">因为点 $A(2,1)$ 在 $C$ 上，所以 $\\frac{4}{a^2}-\\frac{1}{a^2-1}=1$，<br>整理得 $a^4-4a^2+4=0$，即 $(a^2-2)^2=0$，故 $a^2=2$．<br>所以 $C:\\frac{x^2}{2}-y^2=1$．</div></div>' },
+    { s: 2, h: '<div class="card"><div class="card-h">设线联立</div><div class="t-step">由题意可设 $l:y=kx+m$，$P(x_1,y_1)$，$Q(x_2,y_2)$．<br>由 $\\begin{cases}y=kx+m\\\\ \\frac{x^2}{2}-y^2=1\\end{cases}$ 得 $(2k^2-1)x^2+4kmx+2m^2+2=0$，<br>所以 $x_1+x_2=-\\frac{4km}{2k^2-1}$，$x_1x_2=\\frac{2m^2+2}{2k^2-1}$．①</div></div>' },
+    { s: 3, h: '<div class="card"><div class="card-h">斜率之和为 $0$</div><div class="t-step">由 $k_{AP}+k_{AQ}=0$ 得 $\\frac{y_1-1}{x_1-2}+\\frac{y_2-1}{x_2-2}=0$，<br>即 $\\frac{kx_1+m-1}{x_1-2}+\\frac{kx_2+m-1}{x_2-2}=0$，<br>整理得 $2kx_1x_2+(m-1-2k)(x_1+x_2)$<br>$-4(m-1)=0$．②</div></div>' },
+    { s: 4, h: '<div class="card"><div class="card-h">代入①② · 因式分解</div><div class="t-step">由①②得 $\\frac{2k(2m^2+2)}{2k^2-1}+\\frac{(m-1-2k)(-4km)}{2k^2-1}$<br>$-4(m-1)=0$，整理得 $(k+1)(m+2k-1)=0$．<br>因为直线 $l$ 不过点 $A$，所以 $m+2k-1\\ne 0$，<br>故 $k=-1$，即 $l$ 的斜率为 $-1$．</div></div>' }
+  ]
 },
 {
   id: 'p11', stage: '探究四·综合应用', type: 'example', nav: '例 6', typeLabel: '例题',
@@ -5776,6 +5957,28 @@ var BOARDS = {
 };
 var DRAW = { color: '#111111', size: 3, erasing: false, eraseR: 20 };
 var SIZES = [2, 3, 5, 8, 12];
+var DRAW_SC = 2;   /* 白板画布像素倍率：至少 2 倍超采样；一体机大屏（舞台缩放×系统 DPR > 2）时自动加档，笔迹不发软 */
+function boardScale() {
+  var k = 1;
+  var st = $('stage');
+  if (st && st.getBoundingClientRect) {
+    var r = st.getBoundingClientRect();
+    if (r.width) { k = r.width / STAGE_W; }
+  }
+  var d = (window.devicePixelRatio || 1) * k;
+  var sc = Math.ceil(d * 2) / 2;
+  if (sc < 2) { sc = 2; }
+  if (sc > 3) { sc = 3; }
+  return sc;
+}
+/* 点到线段距离（橡皮按线段判定命中，快速划出的稀疏采样笔迹中段也能擦到） */
+function ptSegDist(px, py, x1, y1, x2, y2) {
+  var dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
+  var t = l2 ? ((px - x1) * dx + (py - y1) * dy) / l2 : 0;
+  if (t < 0) { t = 0; } else if (t > 1) { t = 1; }
+  var ax = x1 + t * dx - px, ay = y1 + t * dy - py;
+  return Math.sqrt(ax * ax + ay * ay);
+}
 function boardStore(id) { return BOARDS[id]; }
 function renderBoard(id) {
   var rb = $('rightBody');
@@ -5791,17 +5994,36 @@ function renderBoard(id) {
   if (H > visH) { W -= 14; }   /* 竖向滚动条占位，避免再冒出横向滚动条 */
   cv.style.width = W + 'px';
   cv.style.height = H + 'px';
-  cv.width = W * 2; cv.height = H * 2;
-  cv.getContext('2d').setTransform(2, 0, 0, 2, 0, 0);
+  DRAW_SC = boardScale();
+  cv.width = Math.round(W * DRAW_SC); cv.height = Math.round(H * DRAW_SC);
+  cv.getContext('2d').setTransform(DRAW_SC, 0, 0, DRAW_SC, 0, 0);
   bindBoard(cv, id);
   drawBoard();
+  placeBoardPlus();
+}
+/* 教师功能条固定在屏幕右下角且不随舞台缩放：一体机 16:9 全屏时舞台铺满整屏，
+   功能条正好压住白板右下角的小加号。这里量真实屏幕位置，相交就把加号抬到功能条上方
+   （全屏白板 rp-full 同样适用；无真实视口的离屏环境量不到矩形，保持默认位置） */
+function placeBoardPlus() {
+  var btn = $('wbRise'), rb = $('rightBody'), tb = $('teacherBar');
+  if (!btn || !rb || !tb) { return; }
+  btn.style.bottom = '';
+  if (!btn.offsetWidth) { return; }
+  var br = btn.getBoundingClientRect(), rr = rb.getBoundingClientRect(), tr = tb.getBoundingClientRect();
+  if (!br.width || !rr.width || !tr.width || !tr.height) { return; }
+  var pad = 14;   /* 给功能条上方的绿色进度线（top:-7px）和间距留位 */
+  var need = br.bottom - (tr.top - pad);
+  if (need > 0 && br.right > tr.left && br.left < tr.right) {
+    var sc = br.width / btn.offsetWidth || 1;   /* 舞台缩放比例（全屏白板为 1） */
+    btn.style.bottom = Math.round(22 + need / sc) + 'px';
+  }
 }
 function drawBoard() {
   var cv = $('boardCanvas');
   if (!cv) { return; }
   var ctx = cv.getContext('2d');
-  ctx.setTransform(2, 0, 0, 2, 0, 0);
-  ctx.clearRect(0, 0, cv.width / 2, cv.height / 2);
+  ctx.setTransform(DRAW_SC, 0, 0, DRAW_SC, 0, 0);
+  ctx.clearRect(0, 0, cv.width / DRAW_SC, cv.height / DRAW_SC);
   var st = boardStore(S.view === 'analysis' ? 'b1' : S.view);
   for (var i = 0; i < st.strokes.length; i++) {
     var s = st.strokes[i];
@@ -5824,10 +6046,24 @@ function bindBoard(cv, id) {
     var sy = (e.clientY - r.top) / r.height * cv.clientHeight;
     return [sx, sy];
   }
+  function penErase(e) {
+    /* 一体机触控笔：笔尾橡皮（button 5 / buttons 32）或笔侧键（button 2 / buttons 2）一律当橡皮用 */
+    return !!(e && e.pointerType === 'pen' && (e.button === 5 || e.button === 2 || (e.buttons & 32) || (e.buttons & 2)));
+  }
+  function eraseAt(q) {
+    var st = boardStore(id);
+    for (var i = st.strokes.length - 1; i >= 0; i--) {
+      var s = st.strokes[i], lim = s.w / 2 + DRAW.eraseR + 4, n = s.p.length, hit = false;
+      if (n === 2) { hit = ptSegDist(q[0], q[1], s.p[0], s.p[1], s.p[0], s.p[1]) < lim; }
+      for (var j = 0; !hit && j + 3 < n; j += 2) {
+        hit = ptSegDist(q[0], q[1], s.p[j], s.p[j + 1], s.p[j + 2], s.p[j + 3]) < lim;
+      }
+      if (hit) { st.strokes.splice(i, 1); }
+    }
+  }
   function onDown(e) {
     drawing = true;
-    var st = boardStore(id);
-    cur = { c: DRAW.color, w: DRAW.size, p: [], erase: DRAW.erasing };
+    cur = { c: DRAW.color, w: DRAW.size, p: [], erase: DRAW.erasing || penErase(e) };
     var q = pos(e);
     cur.p.push(q[0], q[1]);
     last = q;
@@ -5838,21 +6074,13 @@ function bindBoard(cv, id) {
     var q = pos(e);
     if (cur.erase) {
       eraseRingAt(e, cv);
-      var st = boardStore(id);
-      for (var i = st.strokes.length - 1; i >= 0; i--) {
-        var s = st.strokes[i];
-        var hit = false;
-        for (var j = 0; j < s.p.length; j += 2) {
-          if (Math.abs(s.p[j] - q[0]) < s.w / 2 + DRAW.eraseR + 4 && Math.abs(s.p[j + 1] - q[1]) < s.w / 2 + DRAW.eraseR + 4) { hit = true; break; }
-        }
-        if (hit) { st.strokes.splice(i, 1); }
-      }
+      eraseAt(q);
       drawBoard();
       return;
     }
     cur.p.push(q[0], q[1]);
     var ctx = cv.getContext('2d');
-    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.setTransform(DRAW_SC, 0, 0, DRAW_SC, 0, 0);
     ctx.strokeStyle = cur.c; ctx.lineWidth = cur.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
     last = q;
@@ -5865,9 +6093,15 @@ function bindBoard(cv, id) {
     drawing = false; cur = null;
     eraseRingHide();
   }
+  function onCancel() {
+    /* 笔接管（笔落下抢回笔画）时调用：丢弃未提交的手掌/手指笔画并重绘，不留杂线 */
+    drawing = false; cur = null;
+    eraseRingHide();
+    drawBoard();
+  }
   cv.addEventListener('pointermove', function (e) { if (!drawing) { eraseRingAt(e, cv); } });
   cv.addEventListener('pointerleave', function () { if (!drawing) { eraseRingHide(); } });
-  if (window.MB_INPUT) { window.MB_INPUT(cv, onDown, onMove, onUp); }
+  if (window.MB_INPUT) { window.MB_INPUT(cv, onDown, onMove, onUp, onCancel); }
 }
 /* 橡皮圆圈：跟随手指/鼠标，直观显示擦除范围 */
 function eraseRingAt(e, cv) {
@@ -6042,7 +6276,7 @@ function bindAnnot() {
     if (!S.annot) { return; }
     if (noAnnotTarget(e.target)) { return; }
     drawing = true; lastType = type;
-    cur = { c: DRAW.color, w: DRAW.size, p: [], erase: DRAW.erasing };
+    cur = { c: DRAW.color, w: DRAW.size, p: [], erase: DRAW.erasing || (type === 'p' && e && e.pointerType === 'pen' && (e.button === 5 || e.button === 2 || (e.buttons & 32) || (e.buttons & 2))) };
     var q = pt(e);
     cur.p.push(q[0], q[1]);
     last = q;
@@ -6054,10 +6288,10 @@ function bindAnnot() {
     if (cur.erase) {
       var st = annotStore();
       for (var i = st.strokes.length - 1; i >= 0; i--) {
-        var s = st.strokes[i];
-        var hit = false;
-        for (var j = 0; j < s.p.length; j += 2) {
-          if (Math.abs(s.p[j] - q[0]) < s.w + 8 && Math.abs(s.p[j + 1] - q[1]) < s.w + 8) { hit = true; break; }
+        var s = st.strokes[i], lim = s.w + 8, n = s.p.length, hit = false;
+        if (n === 2) { hit = ptSegDist(q[0], q[1], s.p[0], s.p[1], s.p[0], s.p[1]) < lim; }
+        for (var j = 0; !hit && j + 3 < n; j += 2) {
+          hit = ptSegDist(q[0], q[1], s.p[j], s.p[j + 1], s.p[j + 2], s.p[j + 3]) < lim;
         }
         if (hit) { st.strokes.splice(i, 1); }
       }
@@ -6651,7 +6885,8 @@ window.MB = {
   window.addEventListener('mouseup', function (e) { if (e.button === 2) { killRight(e); } }, true);
   window.addEventListener('auxclick', function (e) { if (e.button === 2) { killRight(e); } }, true);
   window.addEventListener('pointerdown', function (e) {
-    if (e.button === 2 || (e.buttons & 2)) { killRight(e); }
+    /* 触控笔（笔侧键/笔尾橡皮）放行：由白板按橡皮处理，不能被右键屏蔽吞掉 */
+    if (e.pointerType !== 'pen' && (e.button === 2 || (e.buttons & 2))) { killRight(e); }
   }, true);
 
   var bsn = document.getElementById('btnStepNext');
@@ -6702,16 +6937,18 @@ window.MB = {
   window.addEventListener('mousedown', function (e) { if (e.button === 2) { kill(e); } }, true);
   window.addEventListener('mouseup', function (e) { if (e.button === 2) { kill(e); } }, true);
   window.addEventListener('auxclick', function (e) { if (e.button === 2) { kill(e); } }, true);
-  window.addEventListener('pointerdown', function (e) { if (e.button === 2 || (e.buttons & 2)) { kill(e); } }, true);
+  window.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'pen' && (e.button === 2 || (e.buttons & 2))) { kill(e); } }, true);
   /* 长按（触摸）多指不弹系统菜单；图片/文本不���拖走；不选中 */
   document.addEventListener('touchstart', function (e) {
     if (e.touches && e.touches.length > 1) { kill(e); }
   }, true);
   document.addEventListener('dragstart', function (e) { e.preventDefault(); }, true);
   document.addEventListener('selectstart', function (e) { e.preventDefault(); }, true);
-  /* 双击缩放（移动端）*/
+  /* 双击缩放防护只在手机阅读模式生效；课堂模式（触屏一体机）不拦 touchend，
+     否则 320ms 内第二次点按的 click 会被浏览器吞掉（连点按钮失灵） */
   var lastTouch = 0;
   document.addEventListener('touchend', function (e) {
+    if ((' ' + document.body.className + ' ').indexOf(' m-reader ') < 0) { return; }
     var now = Date.now();
     if (now - lastTouch < 320) { e.preventDefault(); }
     lastTouch = now;
@@ -6866,7 +7103,8 @@ window.MB = {
   window.addEventListener('mouseup', function (e) { if (e.button === 2) { killRight(e); } }, true);
   window.addEventListener('auxclick', function (e) { if (e.button === 2) { killRight(e); } }, true);
   window.addEventListener('pointerdown', function (e) {
-    if (e.button === 2 || (e.buttons & 2)) { killRight(e); }
+    /* 触控笔（笔侧键/笔尾橡皮）放行：由白板按橡皮处理，不能被右键屏蔽吞掉 */
+    if (e.pointerType !== 'pen' && (e.button === 2 || (e.buttons & 2))) { killRight(e); }
   }, true);
 
   var bsn = document.getElementById('btnStepNext');
@@ -6917,16 +7155,18 @@ window.MB = {
   window.addEventListener('mousedown', function (e) { if (e.button === 2) { kill(e); } }, true);
   window.addEventListener('mouseup', function (e) { if (e.button === 2) { kill(e); } }, true);
   window.addEventListener('auxclick', function (e) { if (e.button === 2) { kill(e); } }, true);
-  window.addEventListener('pointerdown', function (e) { if (e.button === 2 || (e.buttons & 2)) { kill(e); } }, true);
+  window.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'pen' && (e.button === 2 || (e.buttons & 2))) { kill(e); } }, true);
   /* 长按（触摸）多指不弹系统菜单；图片/文本不���拖走；不选中 */
   document.addEventListener('touchstart', function (e) {
     if (e.touches && e.touches.length > 1) { kill(e); }
   }, true);
   document.addEventListener('dragstart', function (e) { e.preventDefault(); }, true);
   document.addEventListener('selectstart', function (e) { e.preventDefault(); }, true);
-  /* 双击缩放（移动端）*/
+  /* 双击缩放防护只在手机阅读模式生效；课堂模式（触屏一体机）不拦 touchend，
+     否则 320ms 内第二次点按的 click 会被浏览器吞掉（连点按钮失灵） */
   var lastTouch = 0;
   document.addEventListener('touchend', function (e) {
+    if ((' ' + document.body.className + ' ').indexOf(' m-reader ') < 0) { return; }
     var now = Date.now();
     if (now - lastTouch < 320) { e.preventDefault(); }
     lastTouch = now;
@@ -7067,7 +7307,8 @@ window.MB = {
   window.addEventListener('mouseup', function (e) { if (e.button === 2) { killRight(e); } }, true);
   window.addEventListener('auxclick', function (e) { if (e.button === 2) { killRight(e); } }, true);
   window.addEventListener('pointerdown', function (e) {
-    if (e.button === 2 || (e.buttons & 2)) { killRight(e); }
+    /* 触控笔（笔侧键/笔尾橡皮）放行：由白板按橡皮处理，不能被右键屏蔽吞掉 */
+    if (e.pointerType !== 'pen' && (e.button === 2 || (e.buttons & 2))) { killRight(e); }
   }, true);
 
   var bsn = document.getElementById('btnStepNext');
@@ -7118,16 +7359,18 @@ window.MB = {
   window.addEventListener('mousedown', function (e) { if (e.button === 2) { kill(e); } }, true);
   window.addEventListener('mouseup', function (e) { if (e.button === 2) { kill(e); } }, true);
   window.addEventListener('auxclick', function (e) { if (e.button === 2) { kill(e); } }, true);
-  window.addEventListener('pointerdown', function (e) { if (e.button === 2 || (e.buttons & 2)) { kill(e); } }, true);
+  window.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'pen' && (e.button === 2 || (e.buttons & 2))) { kill(e); } }, true);
   /* 长按（触摸）多指不弹系统菜单；图片/文本不���拖走；不选中 */
   document.addEventListener('touchstart', function (e) {
     if (e.touches && e.touches.length > 1) { kill(e); }
   }, true);
   document.addEventListener('dragstart', function (e) { e.preventDefault(); }, true);
   document.addEventListener('selectstart', function (e) { e.preventDefault(); }, true);
-  /* 双击缩放（移动端）*/
+  /* 双击缩放防护只在手机阅读模式生效；课堂模式（触屏一体机）不拦 touchend，
+     否则 320ms 内第二次点按的 click 会被浏览器吞掉（连点按钮失灵） */
   var lastTouch = 0;
   document.addEventListener('touchend', function (e) {
+    if ((' ' + document.body.className + ' ').indexOf(' m-reader ') < 0) { return; }
     var now = Date.now();
     if (now - lastTouch < 320) { e.preventDefault(); }
     lastTouch = now;
