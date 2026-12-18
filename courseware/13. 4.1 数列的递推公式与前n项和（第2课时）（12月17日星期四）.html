@@ -758,7 +758,80 @@ img, svg{ -webkit-user-drag:none; -webkit-touch-callout:none; }
 .sw-ctl .nl-tag{ font-size:24px; }
 .sw-ctl .nl-sl{ flex:1 1 120px; height:34px; accent-color:#0e6b66; touch-action:none; }
 .sw-ctl .nl-rd{ font-size:24px; min-width:110px; }
+/* 练习页多题时左栏压紧：让 4 道题连同各自的解析按钮都能落在可视区内 */
+.card.exq{ padding:6px 14px; margin-bottom:5px; }
+.card.exq .t-step{ line-height:1.34; }
+/* 教材原题填表题表格 */
+.tbl-q3{ border-collapse:collapse; margin:1px 0; font-size:25px; }
+.tbl-q3 th,.tbl-q3 td{ border:1.5px solid #94a3b8; padding:0 10px; text-align:center; min-width:52px; height:31px; }
+.tbl-q3 th{ background:#f1f5f9; font-weight:700; }
+
+/* 全系列标准：顶部教学环节条压扁（降低高度、标签与按钮收紧） */
+.stagebar{ height:28px; padding:0 10px; }
+.stagebar .sb-course{ font-size:14px; margin-right:10px; padding-right:10px; }
+.stagebar .sb-chip{ height:20px; font-size:13px; padding:0 9px; margin-right:5px; }
+.stagebar .sb-chip i{ margin-right:4px; }
+.stagebar .sb-btn{ height:20px; font-size:13px; padding:0 8px; margin-left:5px; }
 .zh-p{font-family:"宋体","SimSun","STSong","KaiTi","楷体","Kaiti SC","Noto Serif CJK SC",serif;}
+
+/* ===== 界面 v2（共享标准第 41/42 条）===== */
+/* 全屏时隐藏顶部导航条 */
+body.m-fs .stagebar{ display:none; }
+/* 分割栏折叠按钮 */
+#gutter{ position:relative; z-index:5; }
+#paneToggleBtn{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:22px; height:58px; padding:0; border:1px solid #cfd7e4; border-radius:8px;
+  background:#fff; color:#475569; font-size:22px; font-weight:900; line-height:1;
+  box-shadow:0 2px 6px rgba(15,23,42,.16); cursor:pointer; z-index:2;
+  display:flex; align-items:center; justify-content:center; z-index:8;
+}
+#paneToggleBtn:hover{ background:#eef4f3; color:#0e6b66; border-color:#bcdcd7; }
+body.m-norp #rightPane{ display:none !important; }
+body.m-norp #gutter{ width:28px; background:transparent; cursor:default; margin:6px 0; }
+body.m-norp #paneToggleBtn{ background:#0e6b66; color:#fff; border-color:#0e6b66; }
+body.m-norp #leftPane{ width:calc(100% - 28px) !important; }
+/* 图片浮动层 */
+#floatLayer{ position:absolute; left:0; top:0; width:1600px; height:900px; z-index:55; pointer-events:none; }
+#floatLayer > .fig-block{ position:absolute; pointer-events:auto; margin:0 !important; }
+.fig-placeholder{ visibility:hidden; pointer-events:none; }
+.fig-zoom .fz-move.on{ background:#0e6b66; color:#fff; border-color:#0e6b66; }
+body.m-figmove .fig-block.movable .fig-card{ cursor:move; touch-action:none; }
+body.m-figmove .fig-block.movable .fig-card svg{ cursor:move; }
+/* 形状工具图标按钮（右栏工具条 + 右下悬浮批注条） */
+.rp-tool.rp-tool-ico{ width:34px; padding:0; justify-content:center; }
+.rp-tool.rp-tool-ico svg{ width:20px; height:20px; display:block; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.rp-tool.rp-tool-ico svg .ico-dot{ fill:currentColor; stroke:none; }
+#rightPane.rp-full .rp-tool.rp-tool-ico{ width:38px; padding:0; }
+#annotBar{
+  display:none; position:fixed; right:14px; bottom:78px; z-index:82;
+  align-items:center; flex-wrap:wrap; justify-content:flex-end;
+  max-width:calc(100vw - 20px); padding:5px 8px; border-radius:12px;
+  background:rgba(255,255,255,.97); border:1px solid #cfd7e4;
+  box-shadow:0 6px 22px rgba(15,23,42,.22);
+}
+body.m-norp.m-annot #annotBar{ display:flex; }
+body.m-reader #annotBar{ display:none !important; }
+#annotBar .ab-tool{
+  height:34px; margin:0 2px; padding:0 10px; border-radius:8px; border:1px solid #dde3ec;
+  background:#f4f6fa; font-size:15px; font-weight:800; color:#334155; white-space:nowrap; line-height:1;
+  display:inline-flex; align-items:center;
+}
+#annotBar .ab-tool:hover{ background:#e8edf4; }
+#annotBar .ab-tool.on{ background:#0e6b66; color:#fff; border-color:#0e6b66; }
+#annotBar .ab-tool.ab-tool-ico{ width:34px; padding:0; justify-content:center; }
+#annotBar .ab-tool.ab-tool-ico svg{ width:19px; height:19px; display:block; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+#annotBar .ab-tool.ab-tool-ico svg .ico-dot{ fill:currentColor; stroke:none; }
+#annotBar .ab-swatch{ width:26px; height:26px; margin:0 3px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px #cbd5e1; }
+#annotBar .ab-swatch.on{ box-shadow:0 0 0 3px #0e6b66; }
+#annotBar .ab-size{ min-width:28px; text-align:center; font-size:16px; font-weight:900; color:#111827; font-family:"Consolas","Courier New",monospace; }
+#annotBar .ab-ersize{ display:none; align-items:center; margin:0 2px; }
+#annotBar .ab-ersize.on{ display:inline-flex; }
+#annotBar .ab-es{ height:34px; min-width:36px; margin-right:3px; padding:0 8px; border:1px solid #dde3ec; background:#fff; border-radius:8px; font-size:14px; font-weight:800; color:#334155; }
+#annotBar .ab-es.on{ background:#d92d20; color:#fff; border-color:#d92d20; }
+body.m-toolsel #boardCanvas{ cursor:default; }
+/* 底栏上一页/下一页：同色中性图标按钮 */
+#btnPrev.tb2-btn, #btnNext.tb2-btn{ color:#475569; font-weight:900; }
 </style>
 </head>
 <!--
@@ -802,7 +875,7 @@ img, svg{ -webkit-user-drag:none; -webkit-touch-callout:none; }
     <section class="pane" id="leftPane"></section>
 
     <!-- 分栏拖动条 -->
-    <div id="gutter" title="拖动调整左右比例"></div>
+    <div id="gutter" title="拖动调整左右比例">><button type="button" id="paneToggleBtn" title="隐藏右侧讲解板与白板">›</button></div>
 
     <!-- 右栏：讲解板 + 三块白板（标签常驻） -->
     <section class="pane rp" id="rightPane">
@@ -831,6 +904,10 @@ img, svg{ -webkit-user-drag:none; -webkit-touch-callout:none; }
           <button type="button" class="es-btn" data-er="10" title="小号橡皮">小</button>
           <button type="button" class="es-btn on" data-er="20" title="中号橡皮">中</button>
         </span>
+        <button type="button" class="rp-tool rp-tool-ico" id="wbLine" title="直线：按住拖动绘制"><svg viewBox="0 0 24 24"><line x1="5" y1="19" x2="19" y2="5"/><circle class="ico-dot" cx="5" cy="19" r="2"/><circle class="ico-dot" cx="19" cy="5" r="2"/></svg></button>
+        <button type="button" class="rp-tool rp-tool-ico" id="wbEllipse" title="椭圆：按住拖动绘制；宽高接近自动变成圆"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="6"/></svg></button>
+        <button type="button" class="rp-tool rp-tool-ico" id="wbRect" title="矩形：按住拖动绘制"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></svg></button>
+        <button type="button" class="rp-tool" id="wbSelect" title="选择：点选任意图形后可拖动；点颜色给选中图形换色；再点选择退出">选择</button>
         <button type="button" class="rp-tool" id="wbUndo" title="撤销">撤销</button>
         <button type="button" class="rp-tool" id="wbClear" title="清空">清空</button>
       </div>
@@ -840,6 +917,7 @@ img, svg{ -webkit-user-drag:none; -webkit-touch-callout:none; }
   </main>
 
   <!-- ============ 全局批注覆盖层（覆盖整个 1600×900 画布，不阻断交互） ============ -->
+  <div id="floatLayer"></div>
   <canvas id="annotCanvas" width="3200" height="1800"></canvas>
 </div>
 </div>
@@ -1491,7 +1569,7 @@ window.MB_PAGES = [
   ],
   right: [
     { s: 0, h: '<div class="card"><div class="card-h">本节流程</div><div class="t-step">旧知回顾 → 递推公式 → 由递推写项 → 累加/累乘求通项 → 前 $n$ 项和 → $a_n$ 与 $S_n$ → 小结</div></div>' },
-    { s: 0, h: '<div class="card"><div class="card-h">为什么要递推</div><div class="t-step">通项公式一步到位，但很多数列很难直接写出通项. 如果能写出「相邻两项的关系」，配上首项，就能一项一项算下去.</div></div>' }
+    { s: 0, h: '<div class="card"><div class="card-h">为什么要递推</div><div class="t-step">通项公式一步到位，但很多数列很难直接写出通项. 如果能写出“相邻两项的关系”，配上首项，就能一项一项算下去.</div></div>' }
   ]
 },
 {
@@ -1511,7 +1589,7 @@ window.MB_PAGES = [
 {
   id: 'p03', stage: '旧知回顾', type: 'review', nav: '两种表示', typeLabel: '通项 vs 递推',
   tag: '旧知回顾', title: '数列的两种表示',
-  src: '课本 P6',
+  src: '教材 P6',
   split: 56,
   fig: { size: 'L', side: 'bottom', svg: MB_FIG.sierpinski({ w: 800, h: 230 }) },
   left: [
@@ -1520,7 +1598,7 @@ window.MB_PAGES = [
   ],
   right: [
     { s: 1, h: '<div class="card"><div class="card-h">① 换个角度看</div><div class="t-step">每个图形中的着色三角形都是下一个图形的 $3$ 倍，即 $a_1=1$，$a_n=3a_{n-1}\\ (n\\ge2)$.</div></div>' },
-    { s: 2, h: '<div class="card"><div class="card-h">② 两种公式</div><div class="t-step">一个直接给 $a_n$ 与 $n$ 的关系，一个给相邻两项的关系. 后者不需要看出整体规律，只需知道「怎么从前一项得到后一项」.</div></div>' },
+    { s: 2, h: '<div class="card"><div class="card-h">② 两种公式</div><div class="t-step">一个直接给 $a_n$ 与 $n$ 的关系，一个给相邻两项的关系. 后者不需要看出整体规律，只需知道“怎么从前一项得到后一项”.</div></div>' },
     { s: 3, h: '<div class="card"><div class="card-h">③ 问题</div><div class="t-step">如果数列很难写出通项公式，只有相邻项的关系，还能研究它吗？</div></div>' }
   ]
 },
@@ -1529,7 +1607,7 @@ window.MB_PAGES = [
 {
   id: 'p04', stage: '概念形成', type: 'concept', nav: '递推公式', typeLabel: '递推公式',
   tag: '概念形成', title: '递推公式',
-  src: '课本 P6',
+  src: '教材 P6',
   split: 56,
   left: [
     { s: 0, h: '<div class="card key"><div class="t-step">如果一个数列 $\\{a_n\\}$ 的相邻两项或多项之间的关系可以用一个式子来表示，那么这个式子叫做这个数列的<b>递推公式</b>.</div></div>' },
@@ -1554,7 +1632,7 @@ window.MB_PAGES = [
   right: [
     { s: 1, h: '<div class="card"><div class="card-h">① 先整理</div><div class="t-step">由 $a_{n+1}^{2}-a_n a_{n+2}=(-1)^n$，得 $a_{n+2}=\\dfrac{a_{n+1}^{2}-(-1)^n}{a_n}$.</div></div>' },
     { s: 2, h: '<div class="card"><div class="card-h">② 依次代入</div><div class="t-step">$a_3=\\dfrac{3^{2}+1}{1}=10$，$a_4=\\dfrac{10^{2}-1}{3}=33$.</div></div>' },
-    { s: 3, h: '<div class="card"><div class="card-h">③ 最后一项</div><div class="t-step">$a_5=\\dfrac{33^{2}+1}{10}=109$. 先整理成「后项由前项表示」，再代入.</div></div>' }
+    { s: 3, h: '<div class="card"><div class="card-h">③ 最后一项</div><div class="t-step">$a_5=\\dfrac{33^{2}+1}{10}=109$. 先整理成“后项由前项表示”，再代入.</div></div>' }
   ]
 },
 {
@@ -1611,7 +1689,7 @@ window.MB_PAGES = [
     { s: 1, h: '<div class="card"><div class="card-h">核心思想</div><div class="t-step">把相邻两项的比写成式子，再把 $n-1$ 个等式相乘，中间项全部约掉，剩下 $\\dfrac{a_n}{a_1}$.</div></div>' }
   ],
   right: [
-    { s: 1, h: '<div class="card"><div class="card-h">① 连乘抵消</div><div class="t-step">与累加法类似，只是把「差」换成「比」，把相加换成相乘，中间项同样全部约掉.</div></div>' },
+    { s: 1, h: '<div class="card"><div class="card-h">① 连乘抵消</div><div class="t-step">与累加法类似，只是把“差”换成“比”，把相加换成相乘，中间项同样全部约掉.</div></div>' },
     { s: 2, h: '<div class="card"><div class="card-h">② 前提</div><div class="t-step">各项均不为 $0$ 才能作比. 使用时要先确认 $a_n\\neq0$.</div></div>' },
     { s: 3, h: '<div class="card"><div class="card-h">③ 方法对照</div><div class="t-step">看到差用累加，看到比用累乘. 若既不是差也不是比，可考虑先构造新数列.</div></div>' }
   ]
@@ -1635,7 +1713,7 @@ window.MB_PAGES = [
 {
   id: 'p11', stage: '探究三', type: 'concept', nav: '前 n 项和', typeLabel: 'Sₙ 的定义',
   tag: '探究三 · 前 n 项和', title: '前 $n$ 项和 $S_n$',
-  src: '课本 P7', split: 56,
+  src: '教材 P7', split: 56,
   left: [
     { s: 0, h: '<div class="card key"><div class="t-step">数列 $\\{a_n\\}$ 从第 $1$ 项起到第 $n$ 项止的各项之和，称为前 $n$ 项和，记作 $S_n$，即 $S_n=a_1+a_2+\\cdots+a_n$.</div></div>' },
     { s: 0, h: '<div class="card"><div class="card-h">求和公式</div><div class="t-step">若 $S_n$ 可以用关于 $n$ 的式子表示，这个式子就叫求和公式.</div></div>' },
@@ -1650,7 +1728,7 @@ window.MB_PAGES = [
 {
   id: 'p12', stage: '探究三', type: 'concept', nav: 'aₙ 与 Sₙ', typeLabel: '核心关系',
   tag: '探究三 · 核心关系', title: '$a_n$ 与 $S_n$ 的关系',
-  src: '课本 P7', split: 56,
+  src: '教材 P7', split: 56,
   left: [
     { s: 0, h: '<div class="card key"><div class="card-h">核心关系</div><div class="t-step">$a_n=\\begin{cases}S_1, & n=1,\\\\ S_n-S_{n-1}, & n\\ge2.\\end{cases}$</div></div>' },
     { s: 1, h: '<div class="card warn"><div class="card-h">易错提醒</div><div class="t-step">因为 $S_0$ 没有定义，$a_n=S_n-S_{n-1}$ 只对 $n\\ge2$ 成立. 求出通项后要把 $n=1$ 代入检验，能合并才合并.</div></div>' }
@@ -1984,7 +2062,8 @@ function renderPage() {
   var alt = pageAlt(p);
   S.maxStep = maxStepOf(p, alt);
   var bc = document.body.className.replace(/\b[bm]-[a-z0-9]+/g, function (mm) {
-    return (mm === 'm-reader' || mm === 'm-classroom' || mm === 'm-annot') ? mm : '';
+    return (mm === 'm-reader' || mm === 'm-classroom' || mm === 'm-annot' ||
+      mm === 'm-norp' || mm === 'm-fs' || mm === 'm-toolsel') ? mm : '';
   });
   document.body.className = bc.replace(/\s+/g, ' ').replace(/^\s+/, '') + ' m-' + (p.type || 'page') +
     (p.bodyClass ? ' ' + p.bodyClass : '');
@@ -2240,6 +2319,7 @@ function goPage(i, step) {
   if (i < 0 || i >= PAGES.length) { return; }
   if (BF.on) { exitBoardFull(); }
   S.page = i;
+  DRAW.preview = null; DRAW.sel = null;
   S.step = (typeof step === 'number' && step >= 0) ? step : 0;
   S.figMode = null;   /* 换页回到该页默认图形模式 */
   S.sol = 0;
@@ -2274,6 +2354,27 @@ var BOARDS = {
   b3: { name: '白板 3', strokes: [], height: 0 },
   b4: { name: '白板 4', strokes: [], height: 0 }
 };
+
+/* ===== 界面 v2 全局函数 ===== */
+function togglePane() {
+  var hide = (' ' + document.body.className + ' ').indexOf(' m-norp ') < 0;
+  toggleC(document.body, 'm-norp', hide);
+  if (!!S.annot !== hide) { toggleAnnot(); }
+  var b = $('paneToggleBtn');
+  if (b) { b.innerHTML = hide ? '‹' : '›'; b.title = hide ? '显示右侧讲解板与白板' : '隐藏右侧讲解板与白板'; }
+  syncDrawUi();
+  setTimeout(fitStage, 60);
+  if (S.view !== 'analysis') { setTimeout(function () { renderBoard(S.view); }, 80); }
+}
+document.addEventListener('fullscreenchange', function () {
+  toggleC(document.body, 'm-fs', !!document.fullscreenElement || !!document.webkitFullscreenElement);
+  setTimeout(fitStage, 220);
+});
+document.addEventListener('webkitfullscreenchange', function () {
+  toggleC(document.body, 'm-fs', !!document.fullscreenElement || !!document.webkitFullscreenElement);
+  setTimeout(fitStage, 220);
+});
+
 var DRAW = { color: '#D92D20', size: 2, erasing: false, eraseR: 20 };
 var SIZES = [2, 3, 5, 8, 12];
 var DRAW_SC = 2;   /* 白板画布像素倍率：至少 2 倍超采样；一体机大屏（舞台缩放×系统 DPR > 2）时自动加档，笔迹不发软 */
@@ -2298,6 +2399,205 @@ function ptSegDist(px, py, x1, y1, x2, y2) {
   var ax = x1 + t * dx - px, ay = y1 + t * dy - py;
   return Math.sqrt(ax * ax + ay * ay);
 }
+
+/* ===== 界面 v2：形状绘制 / 选择（共享标准第 42 条） ===== */
+var DRAW = { color: '#D92D20', size: 2, erasing: false, eraseR: 20, tool: 'pen', preview: null, sel: null };
+function drawOneStroke(ctx, s) {
+  ctx.strokeStyle = s.c || '#D92D20'; ctx.lineWidth = s.w || 2;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
+  if (s.shape === 'line') { ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); }
+  else if (s.shape === 'circle') { ctx.arc(s.cx, s.cy, Math.max(0.5, s.r), 0, Math.PI * 2); }
+  else if (s.shape === 'ellipse') { ctx.ellipse(s.cx, s.cy, Math.max(0.5, s.rx), Math.max(0.5, s.ry), 0, 0, Math.PI * 2); }
+  else if (s.shape === 'rect') { ctx.rect(s.x, s.y, Math.max(0, s.rw), Math.max(0, s.rh)); }
+  else {
+    for (var j = 0; j < s.p.length; j += 2) {
+      if (j === 0) { ctx.moveTo(s.p[j], s.p[j + 1]); } else { ctx.lineTo(s.p[j], s.p[j + 1]); }
+    }
+  }
+  ctx.stroke();
+}
+function drawStrokes(ctx, st) {
+  for (var i = 0; i < st.strokes.length; i++) { drawOneStroke(ctx, st.strokes[i]); }
+  if (DRAW.preview) { drawOneStroke(ctx, DRAW.preview); }
+}
+function selHandles(s) {
+  if (!s) { return []; }
+  if (s.shape === 'circle') { return [{ id: 'r', x: s.cx + s.r, y: s.cy }]; }
+  if (s.shape === 'ellipse') { return [{ id: 'rx', x: s.cx + s.rx, y: s.cy }, { id: 'ry', x: s.cx, y: s.cy + s.ry }]; }
+  if (s.shape === 'rect') { return [{ id: 'br', x: s.x + s.rw, y: s.y + s.rh }]; }
+  if (s.shape === 'line') { return [{ id: 'p1', x: s.x1, y: s.y1 }, { id: 'p2', x: s.x2, y: s.y2 }]; }
+  return [];
+}
+function strokeBBox(s) {
+  var j, x0, y0, x1, y1;
+  if (s.shape === 'circle') { x0 = s.cx - s.r; y0 = s.cy - s.r; x1 = s.cx + s.r; y1 = s.cy + s.r; }
+  else if (s.shape === 'ellipse') { x0 = s.cx - s.rx; y0 = s.cy - s.ry; x1 = s.cx + s.rx; y1 = s.cy + s.ry; }
+  else if (s.shape === 'rect') { x0 = s.x; y0 = s.y; x1 = s.x + s.rw; y1 = s.y + s.rh; }
+  else if (s.shape === 'line') { x0 = Math.min(s.x1, s.x2); y0 = Math.min(s.y1, s.y2); x1 = Math.max(s.x1, s.x2); y1 = Math.max(s.y1, s.y2); }
+  else {
+    x0 = s.p[0]; y0 = s.p[1]; x1 = s.p[0]; y1 = s.p[1];
+    for (j = 2; j + 1 < s.p.length; j += 2) { x0 = Math.min(x0, s.p[j]); x1 = Math.max(x1, s.p[j]); y0 = Math.min(y0, s.p[j + 1]); y1 = Math.max(y1, s.p[j + 1]); }
+  }
+  return { x0: x0, y0: y0, x1: x1, y1: y1 };
+}
+function drawSelBox(ctx, s) {
+  if (!s) { return; }
+  ctx.save(); ctx.strokeStyle = '#0e6b66'; ctx.lineWidth = 2.5; ctx.setLineDash([9, 6]); ctx.beginPath();
+  if (s.shape === 'circle') { ctx.arc(s.cx, s.cy, s.r + 8, 0, Math.PI * 2); }
+  else if (s.shape === 'ellipse') { ctx.ellipse(s.cx, s.cy, s.rx + 8, s.ry + 8, 0, 0, Math.PI * 2); }
+  else if (s.shape === 'rect') { ctx.rect(s.x - 8, s.y - 8, s.rw + 16, s.rh + 16); }
+  else { var b = strokeBBox(s), pd = 10; ctx.rect(b.x0 - pd, b.y0 - pd, (b.x1 - b.x0) + pd * 2, (b.y1 - b.y0) + pd * 2); }
+  ctx.stroke(); ctx.setLineDash([]);
+  var hs = selHandles(s);
+  for (var i = 0; i < hs.length; i++) {
+    ctx.beginPath(); ctx.arc(hs[i].x, hs[i].y, 9, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#0e6b66'; ctx.lineWidth = 3; ctx.stroke();
+  }
+  ctx.restore();
+}
+function hitSelHandle(s, x, y, pad) {
+  var hs = selHandles(s), pd = pad || 14;
+  for (var i = 0; i < hs.length; i++) { if (Math.hypot(x - hs[i].x, y - hs[i].y) <= pd) { return hs[i].id; } }
+  return null;
+}
+function strokeContains(s, x, y, pad) {
+  pad = pad || 0;
+  if (s.shape === 'circle') { return Math.hypot(x - s.cx, y - s.cy) <= s.r + pad; }
+  if (s.shape === 'ellipse') {
+    var rx = s.rx + pad, ry = s.ry + pad, ux = (x - s.cx) / rx, uy = (y - s.cy) / ry;
+    return ux * ux + uy * uy <= 1;
+  }
+  if (s.shape === 'rect') { return x >= s.x - pad && x <= s.x + s.rw + pad && y >= s.y - pad && y <= s.y + s.rh + pad; }
+  var tol = (s.w || 2) + 8 + pad, j;
+  if (s.shape === 'line') { return ptSegDist(x, y, s.x1, s.y1, s.x2, s.y2) <= tol; }
+  for (j = 0; j + 1 < s.p.length; j += 2) {
+    if (j + 3 < s.p.length) { if (ptSegDist(x, y, s.p[j], s.p[j + 1], s.p[j + 2], s.p[j + 3]) <= tol) { return true; } }
+    else if (Math.hypot(x - s.p[j], y - s.p[j + 1]) <= tol) { return true; }
+  }
+  return false;
+}
+function hitAnyStroke(st, x, y) {
+  for (var i = st.strokes.length - 1; i >= 0; i--) {
+    var s = st.strokes[i];
+    if (s.shape === 'line') { if (ptSegDist(x, y, s.x1, s.y1, s.x2, s.y2) <= (s.w || 2) + 14) { return s; } }
+    else if (s.erase) { continue; }
+    else if (strokeContains(s, x, y, 6)) { return s; }
+  }
+  return null;
+}
+function selOrig(s) {
+  if (s.shape === 'line') { return { x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2 }; }
+  if (s.shape === 'circle' || s.shape === 'ellipse') { return { cx: s.cx, cy: s.cy }; }
+  if (s.shape === 'rect') { return { x: s.x, y: s.y }; }
+  return { p: s.p.slice() };
+}
+function applySelDrag(sd, q) {
+  var s = sd.s, o = sd.o, j;
+  if (sd.mode === 'move') {
+    var dx = q[0] - sd.x, dy = q[1] - sd.y;
+    if (s.shape === 'line') { s.x1 = o.x1 + dx; s.y1 = o.y1 + dy; s.x2 = o.x2 + dx; s.y2 = o.y2 + dy; }
+    else if (s.shape === 'circle' || s.shape === 'ellipse') { s.cx = o.cx + dx; s.cy = o.cy + dy; }
+    else if (s.shape === 'rect') { s.x = o.x + dx; s.y = o.y + dy; }
+    else { for (j = 0; j < o.p.length; j += 2) { s.p[j] = o.p[j] + dx; s.p[j + 1] = o.p[j + 1] + dy; } }
+    return;
+  }
+  var h = sd.handle;
+  if (s.shape === 'circle') { s.r = Math.max(4, Math.hypot(q[0] - s.cx, q[1] - s.cy)); }
+  else if (s.shape === 'ellipse') {
+    if (h === 'rx') { s.rx = Math.max(4, Math.abs(q[0] - s.cx)); } else { s.ry = Math.max(4, Math.abs(q[1] - s.cy)); }
+  } else if (s.shape === 'rect') { s.rw = Math.max(4, q[0] - s.x); s.rh = Math.max(4, q[1] - s.y); }
+  else if (s.shape === 'line') { if (h === 'p1') { s.x1 = q[0]; s.y1 = q[1]; } else { s.x2 = q[0]; s.y2 = q[1]; } }
+}
+function newShapeCur(tool, q) {
+  if (tool === 'line') { return { shape: 'line', c: DRAW.color, w: DRAW.size, x1: q[0], y1: q[1], x2: q[0], y2: q[1] }; }
+  if (tool === 'ellipse') { return { shape: 'ellipse', c: DRAW.color, w: DRAW.size, cx: q[0], cy: q[1], rx: 0, ry: 0, _x0: q[0], _y0: q[1], _rx: 0, _ry: 0 }; }
+  if (tool === 'rect') { return { shape: 'rect', c: DRAW.color, w: DRAW.size, x: q[0], y: q[1], rw: 0, rh: 0, _x0: q[0], _y0: q[1] }; }
+  return null;
+}
+function moveShapeCur(cur, q) {
+  if (!cur || !cur.shape) { return; }
+  if (cur.shape === 'line') { cur.x2 = q[0]; cur.y2 = q[1]; return; }
+  if (cur.shape === 'rect') {
+    cur.x = Math.min(cur._x0, q[0]); cur.y = Math.min(cur._y0, q[1]);
+    cur.rw = Math.abs(q[0] - cur._x0); cur.rh = Math.abs(q[1] - cur._y0); return;
+  }
+  var rx = Math.abs(q[0] - cur._x0) / 2, ry = Math.abs(q[1] - cur._y0) / 2;
+  cur.cx = (cur._x0 + q[0]) / 2; cur.cy = (cur._y0 + q[1]) / 2;
+  cur._rx = rx; cur._ry = ry; cur.rx = rx; cur.ry = ry;
+  var tol = Math.max(10, 0.1 * Math.max(rx, ry));
+  if (Math.abs(rx - ry) <= tol) { cur.shape = 'circle'; cur.r = (rx + ry) / 2; }
+  else { cur.shape = 'ellipse'; }
+}
+function finishShapeCur(cur) {
+  function r10(v) { return Math.round(v * 10) / 10; }
+  if (cur.shape === 'line') {
+    if (Math.hypot(cur.x2 - cur.x1, cur.y2 - cur.y1) < 2) { return null; }
+    return { shape: 'line', c: cur.c, w: cur.w, x1: r10(cur.x1), y1: r10(cur.y1), x2: r10(cur.x2), y2: r10(cur.y2) };
+  }
+  if (cur.shape === 'circle') {
+    var r = r10(cur.r); return r >= 4 ? { shape: 'circle', c: cur.c, w: cur.w, cx: r10(cur.cx), cy: r10(cur.cy), r: r } : null;
+  }
+  if (cur.shape === 'ellipse') {
+    var rx = r10(cur._rx), ry = r10(cur._ry);
+    return (rx >= 4 && ry >= 4) ? { shape: 'ellipse', c: cur.c, w: cur.w, cx: r10(cur.cx), cy: r10(cur.cy), rx: rx, ry: ry } : null;
+  }
+  if (cur.shape === 'rect') {
+    var rw = r10(cur.rw), rh = r10(cur.rh);
+    return (rw >= 4 && rh >= 4) ? { shape: 'rect', c: cur.c, w: cur.w, x: r10(cur.x), y: r10(cur.y), rw: rw, rh: rh } : null;
+  }
+  return null;
+}
+function eraseHitStroke(s, x, y, pad) {
+  var j, p = pad + (s.w || 0);
+  if (s.shape === 'line') { return ptSegDist(x, y, s.x1, s.y1, s.x2, s.y2) <= p; }
+  if (s.shape === 'circle') { return Math.abs(Math.hypot(x - s.cx, y - s.cy) - s.r) <= p; }
+  if (s.shape === 'ellipse') {
+    var ux = (x - s.cx) / s.rx, uy = (y - s.cy) / s.ry;
+    var f = ux * ux + uy * uy - 1, g = 2 * Math.hypot(ux / s.rx, uy / s.ry);
+    return g > 0 && Math.abs(f) / g <= p;
+  }
+  if (s.shape === 'rect') {
+    var qx = Math.max(s.x - x, 0, x - (s.x + s.rw)), qy = Math.max(s.y - y, 0, y - (s.y + s.rh));
+    var dd = (qx > 0 || qy > 0) ? Math.hypot(qx, qy) : Math.min(x - s.x, s.x + s.rw - x, y - s.y, s.y + s.rh - y);
+    return dd <= p;
+  }
+  for (j = 0; j < s.p.length; j += 2) { if (Math.abs(s.p[j] - x) < p && Math.abs(s.p[j + 1] - y) < p) { return true; } }
+  return false;
+}
+function redrawAllStrokes() { drawAnnot(); drawBoard(); }
+function syncDrawUi() {
+  var i, el, tool = DRAW.tool || 'pen', er = !!DRAW.erasing;
+  var map = { wbEraser: er, abEraser: er, wbLine: tool === 'line', abLine: tool === 'line',
+    wbEllipse: tool === 'ellipse', abEllipse: tool === 'ellipse', wbRect: tool === 'rect', abRect: tool === 'rect',
+    wbSelect: tool === 'select', abSelect: tool === 'select' };
+  for (var k in map) { el = $(k); if (el) { toggleC(el, 'on', map[k]); } }
+  if ($('eraseSizeBar')) { toggleC($('eraseSizeBar'), 'on', er); }
+  if ($('abEraseSize')) { toggleC($('abEraseSize'), 'on', er); }
+  var bs = document.querySelectorAll('#eraseSizeBar button, #abEraseSize button');
+  for (i = 0; i < bs.length; i++) {
+    var rv = bs[i].getAttribute('data-er') || bs[i].getAttribute('data-ab-er');
+    toggleC(bs[i], 'on', +rv === DRAW.eraseR);
+  }
+  var sw = document.querySelectorAll('#rpTools .rp-swatch, #annotBar .ab-swatch');
+  for (i = 0; i < sw.length; i++) {
+    var cc = sw[i].getAttribute('data-c') || sw[i].getAttribute('data-ab-c');
+    toggleC(sw[i], 'on', String(cc).toLowerCase() === String(DRAW.color).toLowerCase());
+  }
+  if ($('wbSize')) { $('wbSize').innerHTML = DRAW.size; }
+  if ($('abSize')) { $('abSize').innerHTML = DRAW.size; }
+  toggleC(document.body, 'm-toolsel', tool === 'select');
+}
+function setDrawTool(t) {
+  DRAW.tool = t || 'pen';
+  if (DRAW.tool !== 'pen') { DRAW.erasing = false; eraseRingHide(); }
+  if (DRAW.tool !== 'select') { DRAW.sel = null; }
+  DRAW.preview = null; syncDrawUi(); redrawAllStrokes();
+}
+function useEraser() {
+  DRAW.erasing = true; DRAW.tool = 'pen'; DRAW.sel = null; DRAW.preview = null;
+  syncDrawUi(); redrawAllStrokes();
+}
+
 function boardStore(id) { return BOARDS[id]; }
 function renderBoard(id) {
   var rb = $('rightBody');
@@ -2344,58 +2644,49 @@ function drawBoard() {
   ctx.setTransform(DRAW_SC, 0, 0, DRAW_SC, 0, 0);
   ctx.clearRect(0, 0, cv.width / DRAW_SC, cv.height / DRAW_SC);
   var st = boardStore(S.view === 'analysis' ? 'b1' : S.view);
-  for (var i = 0; i < st.strokes.length; i++) {
-    var s = st.strokes[i];
-    ctx.strokeStyle = s.c; ctx.lineWidth = s.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.beginPath();
-    for (var j = 0; j < s.p.length; j += 2) {
-      if (j === 0) { ctx.moveTo(s.p[j], s.p[j + 1]); }
-      else { ctx.lineTo(s.p[j], s.p[j + 1]); }
-    }
-    ctx.stroke();
-  }
+  drawStrokes(ctx, st);
+  if (DRAW.sel && DRAW.sel.owner === (S.view === 'analysis' ? 'b1' : S.view)) { drawSelBox(ctx, DRAW.sel.s); }
 }
 function bindBoard(cv, id) {
   if (cv.getAttribute('data-bound')) { return; }
   cv.setAttribute('data-bound', '1');
-  var drawing = false, cur = null, last = null;
+  var drawing = false, cur = null, last = null, selDrag = null;
   function pos(e) {
     var r = cv.getBoundingClientRect();
-    var sx = (e.clientX - r.left) / r.width * cv.clientWidth;
-    var sy = (e.clientY - r.top) / r.height * cv.clientHeight;
-    return [sx, sy];
-  }
-  function penErase(e) {
-    /* 一体机触控笔：笔尾橡皮（button 5 / buttons 32）或笔侧键（button 2 / buttons 2）一律当橡皮用 */
-    return !!(e && e.pointerType === 'pen' && (e.button === 5 || e.button === 2 || (e.buttons & 32) || (e.buttons & 2)));
-  }
-  function eraseAt(q) {
-    var st = boardStore(id);
-    for (var i = st.strokes.length - 1; i >= 0; i--) {
-      var s = st.strokes[i], lim = s.w / 2 + DRAW.eraseR + 4, n = s.p.length, hit = false;
-      if (n === 2) { hit = ptSegDist(q[0], q[1], s.p[0], s.p[1], s.p[0], s.p[1]) < lim; }
-      for (var j = 0; !hit && j + 3 < n; j += 2) {
-        hit = ptSegDist(q[0], q[1], s.p[j], s.p[j + 1], s.p[j + 2], s.p[j + 3]) < lim;
-      }
-      if (hit) { st.strokes.splice(i, 1); }
-    }
+    return [(e.clientX - r.left) / r.width * cv.clientWidth, (e.clientY - r.top) / r.height * cv.clientHeight];
   }
   function onDown(e) {
+    var q = pos(e), st = boardStore(id), tool = DRAW.tool || 'pen';
+    if (tool === 'select') {
+      var s = null;
+      if (DRAW.sel && DRAW.sel.owner === id) {
+        var hd = hitSelHandle(DRAW.sel.s, q[0], q[1], 16);
+        if (hd) { selDrag = { mode: 'handle', handle: hd, s: DRAW.sel.s }; return; }
+        if (strokeContains(DRAW.sel.s, q[0], q[1], 12)) { s = DRAW.sel.s; }
+      }
+      if (!s) { s = hitAnyStroke(st, q[0], q[1]); }
+      DRAW.sel = s ? { owner: id, s: s } : null;
+      if (s) { selDrag = { mode: 'move', s: s, x: q[0], y: q[1], o: selOrig(s) }; }
+      drawBoard(); return;
+    }
     drawing = true;
-    cur = { c: DRAW.color, w: DRAW.size, p: [], erase: DRAW.erasing || penErase(e) };
-    var q = pos(e);
-    cur.p.push(q[0], q[1]);
-    last = q;
+    if (tool === 'line' || tool === 'ellipse' || tool === 'rect') { cur = newShapeCur(tool, q); DRAW.preview = cur; return; }
+    cur = { c: DRAW.color, w: DRAW.size, p: [], erase: DRAW.erasing };
+    cur.p.push(q[0], q[1]); last = q;
     if (cur.erase) { eraseRingAt(e, cv); }
   }
   function onMove(e) {
-    if (!drawing || !cur) { return; }
     var q = pos(e);
+    if (selDrag) { applySelDrag(selDrag, q); drawBoard(); return; }
+    if (!drawing || !cur) { return; }
+    if (cur.shape) { moveShapeCur(cur, q); drawBoard(); return; }
     if (cur.erase) {
       eraseRingAt(e, cv);
-      eraseAt(q);
-      drawBoard();
-      return;
+      var st = boardStore(id);
+      for (var i = st.strokes.length - 1; i >= 0; i--) {
+        if (eraseHitStroke(st.strokes[i], q[0], q[1], DRAW.eraseR + 4)) { st.strokes.splice(i, 1); }
+      }
+      drawBoard(); return;
     }
     cur.p.push(q[0], q[1]);
     var ctx = cv.getContext('2d');
@@ -2405,22 +2696,17 @@ function bindBoard(cv, id) {
     last = q;
   }
   function onUp() {
-    if (drawing && cur && !cur.erase && cur.p.length >= 2) {
+    if (selDrag) { selDrag = null; return; }
+    if (drawing && cur) {
       var st = boardStore(id);
-      st.strokes.push(cur);
+      if (cur.shape) { var ns = finishShapeCur(cur); if (ns) { st.strokes.push(ns); } DRAW.preview = null; drawBoard(); }
+      else if (!cur.erase && cur.p.length >= 2) { st.strokes.push(cur); }
     }
-    drawing = false; cur = null;
-    eraseRingHide();
+    drawing = false; cur = null; eraseRingHide();
   }
-  function onCancel() {
-    /* 笔接管（笔落下抢回笔画）时调用：丢弃未提交的手掌/手指笔画并重绘，不留杂线 */
-    drawing = false; cur = null;
-    eraseRingHide();
-    drawBoard();
-  }
-  cv.addEventListener('pointermove', function (e) { if (!drawing) { eraseRingAt(e, cv); } });
+  cv.addEventListener('pointermove', function (e) { if (!drawing && !selDrag) { eraseRingAt(e, cv); } });
   cv.addEventListener('pointerleave', function () { if (!drawing) { eraseRingHide(); } });
-  if (window.MB_INPUT) { window.MB_INPUT(cv, onDown, onMove, onUp, onCancel); }
+  if (window.MB_INPUT) { window.MB_INPUT(cv, onDown, onMove, onUp); }
 }
 /* 橡皮圆圈：跟随手指/鼠标，直观显示擦除范围 */
 function eraseRingAt(e, cv) {
@@ -2445,16 +2731,12 @@ function eraseRingHide() {
   if (er) { rmC(er, 'on'); }
 }
 function setEraseSize(r) {
-  DRAW.eraseR = r;
-  var bs = $('eraseSizeBar').getElementsByTagName('button');
-  for (var i = 0; i < bs.length; i++) {
-    toggleC(bs[i], 'on', +bs[i].getAttribute('data-er') === r);
-  }
-  eraseRingHide();
+  DRAW.eraseR = r; syncDrawUi(); eraseRingHide();
 }
 function boardUndo() {
-  var id = (S.view === 'analysis') ? (S.annot ? 'b1' : 'b1') : S.view;
-  var st = boardStore(id);
+  var id = (S.view === 'analysis') ? 'b1' : S.view, st = boardStore(id);
+  if (DRAW.sel && DRAW.sel.owner === id) { DRAW.sel = null; }
+  DRAW.preview = null;
   if (st.strokes.length) { st.strokes.pop(); drawBoard(); }
   else { toast('本板已无笔迹可撤销'); }
 }
@@ -2462,9 +2744,10 @@ function boardClear() {
   var id = (S.view === 'analysis') ? 'b1' : S.view;
   if (S.view === 'analysis' && S.annot) { clearAnnot(); return; }
   var st = boardStore(id);
+  if (DRAW.sel && DRAW.sel.owner === id) { DRAW.sel = null; }
+  DRAW.preview = null;
   if (!st.strokes.length) { toast('本板本来就是空的'); return; }
-  st.strokes = []; drawBoard();
-  toast(BOARDS[id].name + ' 已清空');
+  st.strokes = []; drawBoard(); toast(BOARDS[id].name + ' 已清空');
 }
 function boardExtend() {
   /* 白板右下角「+」：板面加高半屏，内容整体上升半屏（下方多出半屏空白） */
@@ -2483,12 +2766,10 @@ function boardExtend() {
     try { wrap.scrollTo({ top: target, behavior: 'smooth' }); }
     catch (e) { wrap.scrollTop = target; }
   }
-  toast(BOARDS[id].name + ' 已上升半屏');
 }
 function setBoard(id) {
   if (!id) { return; }
-  S.view = id;
-  renderRight();
+  S.view = id; DRAW.preview = null; DRAW.sel = null; renderRight();
 }
 
 /* 全屏白板：整页书写；倒计时与教师功能区悬浮其上 */
@@ -2540,32 +2821,27 @@ function drawAnnot() {
   ctx.clearRect(0, 0, STAGE_W, STAGE_H);
   if (!S.annot) { return; }
   var st = annotStore();
-  for (var i = 0; i < st.strokes.length; i++) {
-    var s = st.strokes[i];
-    ctx.strokeStyle = s.c; ctx.lineWidth = s.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.beginPath();
-    for (var j = 0; j < s.p.length; j += 2) {
-      if (j === 0) { ctx.moveTo(s.p[j], s.p[j + 1]); }
-      else { ctx.lineTo(s.p[j], s.p[j + 1]); }
-    }
-    ctx.stroke();
-  }
+  drawStrokes(ctx, st);
+  if (DRAW.sel && DRAW.sel.owner === 'annot') { drawSelBox(ctx, DRAW.sel.s); }
 }
 function clearAnnot() {
   annotStore().strokes = [];
-  drawAnnot();
+  if (DRAW.sel && DRAW.sel.owner === 'annot') { DRAW.sel = null; }
+  DRAW.preview = null; drawAnnot();
 }
 function annotUndo() {
   var st = annotStore();
+  if (DRAW.sel && DRAW.sel.owner === 'annot') { DRAW.sel = null; }
+  DRAW.preview = null;
   if (st.strokes.length) { st.strokes.pop(); drawAnnot(); }
 }
 function toggleAnnot() {
   S.annot = !S.annot;
   toggleC(document.body, 'm-annot', S.annot);
   toggleC($('btnAnnot'), 'on', S.annot);
+  DRAW.sel = null; DRAW.preview = null;
   if (S.annot) { resetBrushDefault(); }
-  updateTools();
-  drawAnnot();
+  updateTools(); drawAnnot(); syncDrawUi();
 }
 /* 目标是否属于「不参与批注」的元素（标签条 / 工具条 / 白板画布） */
 function noAnnotTarget(t) {
@@ -2581,7 +2857,7 @@ function noAnnotTarget(t) {
 function bindAnnot() {
   var stage = $('stage');
   if (!stage) { return; }
-  var drawing = false, cur = null, last = null, lastType = '';
+  var drawing = false, cur = null, last = null, lastType = '', selDrag = null;
   function pt(e) {
     var t = e;
     if (e.touches && e.touches.length) { t = e.touches[0]; }
@@ -2590,30 +2866,36 @@ function bindAnnot() {
     return [(t.clientX - r.left) / r.width * STAGE_W, (t.clientY - r.top) / r.height * STAGE_H];
   }
   function down(e, type) {
-    if (!S.annot) { return; }
-    if (noAnnotTarget(e.target)) { return; }
+    if (!S.annot || noAnnotTarget(e.target) || lastType) { return; }
+    var q = pt(e), tool = DRAW.tool || 'pen';
+    if (tool === 'select') {
+      var st = annotStore(), s = null;
+      if (DRAW.sel && DRAW.sel.owner === 'annot') {
+        var hd = hitSelHandle(DRAW.sel.s, q[0], q[1], 18);
+        if (hd) { selDrag = { mode: 'handle', handle: hd, s: DRAW.sel.s }; lastType = type; if (e.cancelable) { e.preventDefault(); } return; }
+        if (strokeContains(DRAW.sel.s, q[0], q[1], 12)) { s = DRAW.sel.s; }
+      }
+      if (!s) { s = hitAnyStroke(st, q[0], q[1]); }
+      DRAW.sel = s ? { owner: 'annot', s: s } : null;
+      if (s) { selDrag = { mode: 'move', s: s, x: q[0], y: q[1], o: selOrig(s) }; }
+      lastType = type; drawAnnot(); if (e.cancelable) { e.preventDefault(); } return;
+    }
     drawing = true; lastType = type;
-    cur = { c: DRAW.color, w: DRAW.size, p: [], erase: DRAW.erasing || (type === 'p' && e && e.pointerType === 'pen' && (e.button === 5 || e.button === 2 || (e.buttons & 32) || (e.buttons & 2))) };
-    var q = pt(e);
-    cur.p.push(q[0], q[1]);
-    last = q;
-    if (e && e.cancelable) { e.preventDefault(); }
+    if (tool === 'line' || tool === 'ellipse' || tool === 'rect') { cur = newShapeCur(tool, q); DRAW.preview = cur; if (e.cancelable) { e.preventDefault(); } return; }
+    cur = { c: DRAW.color, w: DRAW.size, p: [], erase: DRAW.erasing };
+    cur.p.push(q[0], q[1]); last = q;
+    if (e.cancelable) { e.preventDefault(); }
   }
   function move(e, type) {
-    if (!drawing || lastType !== type) { return; }
+    if (!lastType || lastType !== type) { return; }
     var q = pt(e);
+    if (selDrag) { applySelDrag(selDrag, q); drawAnnot(); if (e.cancelable) { e.preventDefault(); } return; }
+    if (!drawing || !cur) { return; }
+    if (cur.shape) { moveShapeCur(cur, q); drawAnnot(); return; }
     if (cur.erase) {
       var st = annotStore();
-      for (var i = st.strokes.length - 1; i >= 0; i--) {
-        var s = st.strokes[i], lim = s.w + 8, n = s.p.length, hit = false;
-        if (n === 2) { hit = ptSegDist(q[0], q[1], s.p[0], s.p[1], s.p[0], s.p[1]) < lim; }
-        for (var j = 0; !hit && j + 3 < n; j += 2) {
-          hit = ptSegDist(q[0], q[1], s.p[j], s.p[j + 1], s.p[j + 2], s.p[j + 3]) < lim;
-        }
-        if (hit) { st.strokes.splice(i, 1); }
-      }
-      drawAnnot();
-      return;
+      for (var i = st.strokes.length - 1; i >= 0; i--) { if (eraseHitStroke(st.strokes[i], q[0], q[1], 8)) { st.strokes.splice(i, 1); } }
+      drawAnnot(); return;
     }
     cur.p.push(q[0], q[1]);
     var ctx = $('annotCanvas').getContext('2d');
@@ -2623,39 +2905,21 @@ function bindAnnot() {
     last = q;
   }
   function up(e, type) {
-    if (!drawing || lastType !== type) { return; }
-    if (cur && !cur.erase && cur.p.length >= 2) { annotStore().strokes.push(cur); }
+    if (!lastType || lastType !== type) { return; }
+    if (selDrag) { selDrag = null; lastType = ''; return; }
+    if (drawing && cur) {
+      if (cur.shape) { var ns = finishShapeCur(cur); if (ns) { annotStore().strokes.push(ns); } DRAW.preview = null; drawAnnot(); }
+      else if (!cur.erase && cur.p.length >= 2) { annotStore().strokes.push(cur); }
+    }
     drawing = false; cur = null; lastType = '';
   }
-  function guard(fn, type) {
-    return function (e) {
-      if (lastType && lastType !== type) { return; }
-      fn(e, type);
-    };
-  }
-  /* Pointer Events（鼠标 + 触控笔 + 手指）：单指锁，多指同时按不抢当前笔画 */
-  stage.addEventListener('pointerdown', function (e) {
-    if (lastType) { return; }
-    if (e.isPrimary === false) { return; }
-    down(e, 'p');
-  }, true);
-  stage.addEventListener('pointermove', function (e) {
-    if (lastType !== 'p' || e.isPrimary === false) { return; }
-    move(e, 'p');
-  }, true);
-  stage.addEventListener('pointerup', function (e) {
-    if (lastType !== 'p' || e.isPrimary === false) { return; }
-    up(e, 'p');
-  }, true);
-  stage.addEventListener('pointercancel', function (e) {
-    if (lastType !== 'p' || e.isPrimary === false) { return; }
-    up(e, 'p');
-  }, true);
-  /* 鼠标（无 Pointer Events 的老浏览器） */
+  stage.addEventListener('pointerdown', function (e) { if (!lastType && e.isPrimary !== false) { down(e, 'p'); } }, true);
+  stage.addEventListener('pointermove', function (e) { if (lastType === 'p' && e.isPrimary !== false) { move(e, 'p'); } }, true);
+  stage.addEventListener('pointerup', function (e) { if (lastType === 'p' && e.isPrimary !== false) { up(e, 'p'); } }, true);
+  stage.addEventListener('pointercancel', function (e) { if (lastType === 'p' && e.isPrimary !== false) { up(e, 'p'); } }, true);
   stage.addEventListener('mousedown', function (e) { if (!lastType) { down(e, 'm'); } }, true);
   stage.addEventListener('mousemove', function (e) { if (lastType === 'm') { move(e, 'm'); } }, true);
   stage.addEventListener('mouseup', function (e) { if (lastType === 'm') { up(e, 'm'); } }, true);
-  /* 触摸（老触摸设备） */
   stage.addEventListener('touchstart', function (e) { if (!lastType) { down(e, 't'); } }, true);
   stage.addEventListener('touchmove', function (e) { if (lastType === 't') { move(e, 't'); } }, true);
   stage.addEventListener('touchend', function (e) { if (lastType === 't') { up(e, 't'); } }, true);
@@ -2941,8 +3205,8 @@ function toggleFs() {
   try {
     if (!document.fullscreenElement && !document.webkitFullscreenElement) {
       var e = document.documentElement;
-      if (e.requestFullscreen) { e.requestFullscreen(); }
-      else if (e.webkitRequestFullscreen) { e.webkitRequestFullscreen(); }
+      if (e.requestFullscreen) { try { var pf = e.requestFullscreen(); if (pf && pf.catch) { pf.catch(function () {}); } } catch (ee) {} }
+      else if (e.webkitRequestFullscreen) { try { e.webkitRequestFullscreen(); } catch (ee) {} }
     } else {
       if (document.exitFullscreen) { document.exitFullscreen(); }
       else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); }
@@ -3084,30 +3348,13 @@ function bind() {
   window.addEventListener('orientationchange', function () { setTimeout(fitStage, 200); }, false);
 }
 function resetBrushDefault() {
-  DRAW.color = '#D92D20';
-  DRAW.size = 2;
-  DRAW.erasing = false;
-  rmC($('wbEraser'), 'on');
-  rmC($('eraseSizeBar'), 'on');
-  eraseRingHide();
-  var ids = ['wbC1', 'wbC2', 'wbC3'];
-  for (var i = 0; i < ids.length; i++) {
-    var el = $(ids[i]);
-    if (el) { toggleC(el, 'on', el.getAttribute('data-c').toLowerCase() === DRAW.color.toLowerCase()); }
-  }
-  if ($('wbSize')) { $('wbSize').innerHTML = DRAW.size; }
+  DRAW.color = '#D92D20'; DRAW.size = 2; DRAW.erasing = false; DRAW.tool = 'pen';
+  DRAW.preview = null; DRAW.sel = null; eraseRingHide(); syncDrawUi(); redrawAllStrokes();
 }
 function pickColor(c) {
-  DRAW.color = c;
-  /* 颜色与画笔绑定：选中任意颜色（含自定义）即退出橡皮、回到画笔 */
-  DRAW.erasing = false;
-  rmC($('wbEraser'), 'on');
-  rmC($('eraseSizeBar'), 'on');
-  eraseRingHide();
-  var ids = ['wbC1', 'wbC2', 'wbC3'];
-  for (var i = 0; i < ids.length; i++) {
-    toggleC($(ids[i]), 'on', $(ids[i]).getAttribute('data-c').toLowerCase() === c.toLowerCase());
-  }
+  DRAW.color = c; DRAW.erasing = false;
+  if (DRAW.sel && DRAW.sel.s) { DRAW.sel.s.c = c; }
+  DRAW.preview = null; eraseRingHide(); syncDrawUi(); redrawAllStrokes();
 }
 function chgSize(dir) {
   var idx = -1, si;
@@ -3166,6 +3413,49 @@ function boot() {
   buildStageBar();
   bind();
   bindAnnot();
+
+  /* ===== 界面 v2 绑定 ===== */
+  on('paneToggleBtn', 'click', togglePane);
+  on('wbEraser', 'click', useEraser);
+  on('abEraser', 'click', useEraser);
+  var esBtns2 = $('eraseSizeBar').getElementsByTagName('button');
+  for (var eb2 = 0; eb2 < esBtns2.length; eb2++) {
+    esBtns2[eb2].onclick = function () { setEraseSize(+this.getAttribute('data-er')); };
+  }
+  on('wbLine', 'click', function () { setDrawTool(DRAW.tool === 'line' ? 'pen' : 'line'); });
+  on('wbEllipse', 'click', function () { setDrawTool(DRAW.tool === 'ellipse' ? 'pen' : 'ellipse'); });
+  on('wbRect', 'click', function () { setDrawTool(DRAW.tool === 'rect' ? 'pen' : 'rect'); });
+  on('wbSelect', 'click', function () { setDrawTool(DRAW.tool === 'select' ? 'pen' : 'select'); });
+  on('abLine', 'click', function () { setDrawTool(DRAW.tool === 'line' ? 'pen' : 'line'); });
+  on('abEllipse', 'click', function () { setDrawTool(DRAW.tool === 'ellipse' ? 'pen' : 'ellipse'); });
+  on('abRect', 'click', function () { setDrawTool(DRAW.tool === 'rect' ? 'pen' : 'rect'); });
+  on('abSelect', 'click', function () { setDrawTool(DRAW.tool === 'select' ? 'pen' : 'select'); });
+  on('abMinus', 'click', function () { chgSize(-1); });
+  on('abPlus', 'click', function () { chgSize(1); });
+  on('abCustom', 'click', function () { try { $('abColor').click(); } catch (e) { } });
+  on('abColor', 'input', function () { pickColor(this.value); });
+  var abSw = $('annotBar').querySelectorAll('.ab-swatch');
+  for (var asI = 0; asI < abSw.length; asI++) {
+    abSw[asI].onclick = function () { pickColor(this.getAttribute('data-ab-c')); };
+  }
+  var abEs = $('abEraseSize').getElementsByTagName('button');
+  for (var aeI = 0; aeI < abEs.length; aeI++) {
+    abEs[aeI].onclick = function () { setEraseSize(+this.getAttribute('data-ab-er')); };
+  }
+  on('abUndo', 'click', function () {
+    if (S.annot) { annotUndo(); }
+    else if (S.view === 'analysis') { toast('请开启批注，或切到白板 1 / 2 / 3 / 4'); }
+    else { boardUndo(); }
+  });
+  on('abClear', 'click', function () {
+    if (S.annot) { clearAnnot(); }
+    else if (S.view === 'analysis') { toast('请开启批注，或切到白板 1 / 2 / 3 / 4'); }
+    else { boardClear(); }
+  });
+  /* 底栏上一页/下一页改 ↑ / ↓ 图标（同色中性） */
+  if ($('btnPrev')) { $('btnPrev').innerHTML = '↑'; $('btnPrev').title = '上一页'; }
+  if ($('btnNext')) { $('btnNext').innerHTML = '↓'; $('btnNext').title = '下一页'; }
+
   initSplit();
   chgSize(0);
   fitStage();
@@ -4521,6 +4811,27 @@ window.MB = {
   paintNums();
 })();
 </script>
+<div id="annotBar" data-noannot="1">
+  <button type="button" class="ab-swatch" data-ab-c="#111111" title="黑色" style="background:#111111"></button>
+  <button type="button" class="ab-swatch" data-ab-c="#123B70" title="深蓝色" style="background:#123B70"></button>
+  <button type="button" class="ab-swatch on" data-ab-c="#D92D20" title="红色" style="background:#D92D20"></button>
+  <button type="button" class="ab-tool" id="abCustom" title="自定义颜色">自定义</button>
+  <button type="button" class="ab-tool" id="abMinus" title="粗细减小">－</button>
+  <span class="ab-size" id="abSize">2</span>
+  <button type="button" class="ab-tool" id="abPlus" title="粗细增大">＋</button>
+  <button type="button" class="ab-tool ab-tool-ico" id="abLine" title="直线"><svg viewBox="0 0 24 24"><line x1="5" y1="19" x2="19" y2="5"/><circle class="ico-dot" cx="5" cy="19" r="2.2"/><circle class="ico-dot" cx="19" cy="5" r="2.2"/></svg></button>
+  <button type="button" class="ab-tool ab-tool-ico" id="abEllipse" title="椭圆"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="6"/></svg></button>
+  <button type="button" class="ab-tool ab-tool-ico" id="abRect" title="矩形"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></svg></button>
+  <button type="button" class="ab-tool" id="abSelect" title="选择">选择</button>
+  <button type="button" class="ab-tool" id="abEraser" title="橡皮擦">橡皮</button>
+  <span class="ab-ersize" id="abEraseSize">
+    <button type="button" class="ab-es" data-ab-er="10" title="小号橡皮">小</button>
+    <button type="button" class="ab-es on" data-ab-er="20" title="中号橡皮">中</button>
+  </span>
+  <button type="button" class="ab-tool" id="abUndo" title="撤销">撤销</button>
+  <button type="button" class="ab-tool" id="abClear" title="清空">清空</button>
+  <input type="color" id="abColor" value="#111111" style="position:absolute;width:1px;height:1px;opacity:0;border:0;padding:0;left:-10px;top:-10px">
+</div>
 </body>
 </html>
 <script>(function(){function q(){var m=/[?&#]page=(\d+)/.exec(location.href);if(!m||!window.MB)return;try{window.MB.go(parseInt(m[1],10)-1);if(window.MB.revealAll)window.MB.revealAll();}catch(e){}}if(document.readyState==="complete"){setTimeout(q,60);}else{window.addEventListener("load",function(){setTimeout(q,60);});}})();</script><script>(function(){
@@ -4536,15 +4847,15 @@ window.MB = {
   function fix(root){
     if(!root) return;
     var walker=document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode:function(n){
-      return (n.nodeValue && /[，；]/.test(n.nodeValue) && !skipNode(n.parentNode)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      return (n.nodeValue && /[，；“”]/.test(n.nodeValue) && !skipNode(n.parentNode)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
     }}, false);
     var list=[], n;
     while((n=walker.nextNode())) list.push(n);
     for(var i=0;i<list.length;i++){
-      var node=list[i], parts=String(node.nodeValue).split(/([，；])/), frag=document.createDocumentFragment();
+      var node=list[i], parts=String(node.nodeValue).split(/([，；“”])/), frag=document.createDocumentFragment();
       for(var j=0;j<parts.length;j++){
         var p=parts[j]; if(!p) continue;
-        if(p==='，'||p==='；'){ var s=document.createElement('span'); s.className='zh-p'; s.textContent=p; frag.appendChild(s); }
+        if(p==='，'||p==='；'||p==='“'||p==='”'){ var s=document.createElement('span'); s.className='zh-p'; s.textContent=(p==='“')?'“⁠':((p==='”')?'⁠”':p); frag.appendChild(s); }
         else frag.appendChild(document.createTextNode(p));
       }
       if(node.parentNode) node.parentNode.replaceChild(frag,node);
