@@ -930,7 +930,7 @@ body.m-toolsel #boardCanvas{ cursor:default; }
 
 <meta name="mb-master" content="17-purified-v2">
 <!--MB:SLOT:CFG:BEGIN-->
-<script>window.MB_LESSON_CFG = {"grade": "g2", "courseType": "exercise", "course_no": 18, "next_file": "", "next_title": "", "course_files": {"12": "【12】4.1 数列的概念（第1课时）.html", "13": "【13】4.1 数列的递推公式与前n项和（第2课时）.html", "14": "【14】4.2.1 等差数列的概念（第1课时）.html", "15": "【15】4.2.1 等差数列的性质及其应用（第2课时）.html", "16": "【16】4.2.2 等差数列的前n项和公式（第1课时）.html", "17": "【17】4.2.2 等差数列的前n项和的性质及其应用（第2课时）.html", "18": "【18】16、17周周练评讲.html", "19": "【19】4.3.1 等比数列的概念（第1课时）.html", "20": "【20】4.3.1 等比数列的性质及其应用（第2课时）.html", "21": "【21】4.3.2 等比数列的前n项和公式（第1课时）.html", "22": "【22】4.3.2 等比数列的前n项和的性质及其应用（第2课时）.html"}, "fileKey": "【18】16、17周周练评讲.html", "title": "16、17周周练评讲"};</script>
+<script>window.MB_LESSON_CFG = {"grade": "g2", "courseType": "exercise", "course_no": 18, "next_file": "", "next_title": "", "course_files": {"12": "【12】4.1 数列的概念（第1课时）.html", "13": "【13】4.1 数列的递推公式与前n项和（第2课时）.html", "14": "【14】4.2.1 等差数列的概念（第1课时）.html", "15": "【15】4.2.1 等差数列的性质及其应用（第2课时）.html", "16": "【16】4.2.2 等差数列的前n项和公式（第1课时）.html", "17": "【17】4.2.2 等差数列的前n项和的性质及其应用（第2课时）.html", "18": "【18】16、17周周练评讲.html", "19": "【19】等差数列习题课.html", "20": "【20】4.3.1 等比数列的性质及其应用（第2课时）.html", "21": "【21】4.3.2 等比数列的前n项和公式（第1课时）.html", "22": "【22】4.3.2 等比数列的前n项和的性质及其应用（第2课时）.html"}, "fileKey": "【18】16、17周周练评讲.html", "title": "16、17周周练评讲"};</script>
 <!--MB:SLOT:CFG:END-->
 <style id="mbMasterKit">
 /* ===== MB 母版 v2 标准样式库（基于17净化） ===== */
@@ -5743,6 +5743,17 @@ window.MB = {
 
 </script>
 
+<!-- ============ 一节课时长选择面板（右下角课时按钮弹出；须先于下方倒计时初始化脚本加载） ============ -->
+<div id="clsPanel">
+  <div class="cls-title">本节课时长</div>
+  <div class="cls-grid" id="clsGrid"></div>
+  <div class="cls-foot">
+    <button type="button" id="clsStart">开始</button>
+    <button type="button" id="clsStop">停止</button>
+    <button type="button" id="clsClose">关闭</button>
+  </div>
+</div>
+
 <script>
 
 /* ===== 按最新设计风格升级：交互补丁 ===== */
@@ -5982,19 +5993,6 @@ window.MB = {
 })();
 
 </script>
-
-
-
-<!-- ============ 一节课时长选择面板（右下角课时按钮弹出） ============ -->
-<div id="clsPanel">
-  <div class="cls-title">本节课时长</div>
-  <div class="cls-grid" id="clsGrid"></div>
-  <div class="cls-foot">
-    <button type="button" id="clsStart">开始</button>
-    <button type="button" id="clsStop">停止</button>
-    <button type="button" id="clsClose">关闭</button>
-  </div>
-</div>
 
 
 
